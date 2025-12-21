@@ -229,7 +229,7 @@ export default function AddTest() {
         await updateResponseAPI(questionsArr.length - 1, snapshot, 2);
 
         alert(`Test Submitted! ${subject_name}.`);
-        
+
         navigate(`/result/${timeResponseId}`);
     };
 
@@ -253,20 +253,25 @@ export default function AddTest() {
                     const isCorrect = opt.choosen === true;
 
                     return (
-                        <div key={opt._id} style={{ marginBottom: "10px" }}>
+                        <div key={opt._id} style={{ marginBottom: "10px", display: "flex", alignItems: "center" }}>
                             <input
                                 type="checkbox"
                                 checked={userSelected || isCorrect}   // ✅ auto check correct options
                                 onChange={() => handleAnswerSelect(opt._id)}
-                                style={{ accentColor: "#1976d2" }}   // 🔵 exam blue
+                                style={{
+                                    accentColor: "#1976d2",   // 🔵 exam blue
+                                    transform: "scale(1.5)",   // ⬆️ Increase size
+                                    marginRight: "8px"
+                                }}
                             />
 
-                            <span style={{ marginLeft: "8px" }}>
+                            <span>
                                 {opt.text}
                             </span>
                         </div>
                     );
                 })}
+
 
 
 
