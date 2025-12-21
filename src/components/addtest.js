@@ -228,8 +228,9 @@ export default function AddTest() {
 
         await updateResponseAPI(questionsArr.length - 1, snapshot, 2);
 
-
         alert(`Test Submitted! ${subject_name}.`);
+        
+        navigate(`/result/${timeResponseId}`);
     };
 
     if (!questionsArr.length) return <h3>Loading Questions...</h3>;

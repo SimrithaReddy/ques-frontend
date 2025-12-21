@@ -1,4 +1,4 @@
 export const commonData = {
-    apiBAseUrl:"http://localhost:5000/",
+    apiBAseUrl: "https://ques-practice-backend.onrender.com/",
 };
 
