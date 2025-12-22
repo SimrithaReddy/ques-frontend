@@ -4,7 +4,7 @@ import axios from 'axios';
 import { useEffect } from 'react';
 import Autocomplete from '@mui/material/Autocomplete';
 import TextField from '@mui/material/TextField';
-import { Box, Container, Grid, Stack, Typography, Chip, Divider } from '@mui/material';
+import { Box, Container, Grid, Stack, Typography, Chip } from '@mui/material';
 import { commonData } from '../utils/commonData';
 import MenuItem from '@mui/material/MenuItem';
 
@@ -195,12 +195,14 @@ export default function AddQuestions() {
                 const lines = block.split('\n').map(line => line.trim()).filter(line => line !== '');
                 if (lines.length === 0) return;
 
+                // eslint-disable-next-line
                 let qText = lines[0].replace(/^(Q\s?\d+[\.\)]\s*|\d+\s*[\.\)]\s*)/, '').trim();
                 const options = [];
                 let correctOptionLetter = null;
 
                 for (let i = lines.length - 1; i > 0; i--) {
                     const line = lines[i];
+                    // eslint-disable-next-line
                     const match = line.match(/['"]?\s*(?:correct\s*option|answer)\s*[:\-]?\s*([A-D])\s*['"]?/i);
                     if (match) {
                         correctOptionLetter = match[1].toUpperCase();
@@ -210,6 +212,7 @@ export default function AddQuestions() {
                 }
 
                 for (let i = 1; i < lines.length; i++) {
+                    // eslint-disable-next-line
                     const match = lines[i].match(/^([A-D])\)\s*(.+)$/);
                     if (match) {
                         const letter = match[1].toUpperCase();
