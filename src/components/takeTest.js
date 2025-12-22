@@ -23,6 +23,8 @@ export default function TakeTest() {
     const [selectedChapterName, setSelectedChapterName] = React.useState("");
     const [selectedChapterId, setSelectedChapterId] = React.useState("");
     const [selectedQuestionNumber, setSelectedQuestionNumber] = React.useState(30);
+    const [searchText, setSearchText] = React.useState("");
+    const [subjectSearchText, setSubjectSearchText] = React.useState("");
 
 
 
@@ -123,6 +125,8 @@ export default function TakeTest() {
             <Autocomplete
                 disablePortal
                 options={subjectArr}
+                inputValue={subjectSearchText}
+                onInputChange={(e, value) => setSubjectSearchText(value)}
                 getOptionLabel={(option) => option.name} // ✅ display text
                 onChange={handleSubjectChange} // ✅ selection handler
                 sx={{ width: 300 }}
@@ -135,6 +139,8 @@ export default function TakeTest() {
                 disablePortal
                 options={chapterArr}
                 getOptionLabel={(option) => option.chap_name} // ✅ display text
+                inputValue={searchText}
+                onInputChange={(e, value) => setSearchText(value)}
                 onChange={handleChapterChange} // ✅ selection handler
                 sx={{ width: 300 }}
                 renderInput={(params) => (
