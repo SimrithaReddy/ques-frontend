@@ -17,7 +17,6 @@
     "react-router-dom": "^6.22.3",
     "react-scripts": "5.0.1"
   },
-  "homepage": "https://simrithareddy.github.io/ques-frontend",
   "scripts": {
     "start": "react-scripts start",
     "build": "react-scripts build",
