@@ -17,6 +17,7 @@ export default function AddTest() {
     const [responseObj, setResponseObj] = React.useState({});
     const [questionStatus, setQuestionStatus] = React.useState({});
     const [timeResponseId, setTimeResponseId] = React.useState({});
+    const [subject_name, setSubjectName] = React.useState("");
     const apiCalled = React.useRef(false);
 
 
@@ -32,25 +33,26 @@ export default function AddTest() {
         : null;
 
 
-    const {
-        subject_id: subjectId,
-        chap_name,
-        subject_name,
-        chapter_id: chapterId,
-        q_no: questionNo,
-        // test_response_id
-    } = testData;
 
 
 
     /* ================= FETCH QUESTIONS ================= */
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     // eslint-disable-next-line
     // eslint-disable-next-line react-hooks/exhaustive-deps
     useEffect(() => {
         if (!testData) return;
         if (apiCalled.current) return;
         apiCalled.current = true;
+        const {
+            subject_id: subjectId,
+            chap_name,
+            subject_name,
+            chapter_id: chapterId,
+            q_no: questionNo,
+            // test_response_id
+        } = testData;
+
+        setSubjectName(subject_name || "");
 
         const fetchQuestions = async () => {
             try {
@@ -93,7 +95,7 @@ export default function AddTest() {
         };
 
         fetchQuestions();
-    }, []);
+    }, [testData]);
 
 
     const updateResponseAPI = async (questionIndex, responseSnapshot, submission_sts = null) => {
