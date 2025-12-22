@@ -16,6 +16,7 @@ export default function AddTest() {
     const [currentIndex, setCurrentIndex] = React.useState(0);
     const [responseObj, setResponseObj] = React.useState({});
     const [questionStatus, setQuestionStatus] = React.useState({});
+    // eslint-disable-next-line
     const [timeResponseId, setTimeResponseId] = React.useState({});
     const [subject_name, setSubjectName] = React.useState("");
     const apiCalled = React.useRef(false);
