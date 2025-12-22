@@ -6,7 +6,7 @@ import { useEffect } from 'react';
 import Autocomplete from '@mui/material/Autocomplete';
 import TextField from '@mui/material/TextField';
 import { commonData } from '../utils/commonData';
-import CryptoJS from "crypto-js";
+// import CryptoJS from "crypto-js";
 import { encryptData } from '../utils/crypto';
 
 
