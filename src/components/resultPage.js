@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useParams } from "react-router-dom";
 import { commonData } from "../utils/commonData";
+import { useNavigate } from 'react-router-dom';
 
 /* ================= RESPONSIVE SUMMARY CARD ================= */
 const SummaryCard = ({ label, value, color }) => (
@@ -117,6 +118,9 @@ function EditableExplanation({ q, onSave }) {
 }
 
 export default function ResultPage() {
+
+    const navigate = useNavigate();
+
     const { testId } = useParams();
 
     const [questionsArr, setQuestionsArr] = useState([]);
@@ -187,6 +191,10 @@ export default function ResultPage() {
         );
     }
 
+    const handleNavigation = (path) => {
+        navigate(path);
+    };
+
     /* ================= UI ================= */
     return (
         <div
@@ -208,27 +216,40 @@ export default function ResultPage() {
                     justifyContent: "center",
                 }}
             >
-                <SummaryCard
-                    label="Correct"
-                    value={summary.correct}
-                    color="#4CAF50"
-                />
-                <SummaryCard
-                    label="Wrong"
-                    value={summary.wrong}
-                    color="#F44336"
-                />
-                <SummaryCard
-                    label="Not Attempted"
-                    value={summary.notAttempted}
-                    color="#9E9E9E"
-                />
-                <SummaryCard
-                    label="Total Time (sec)"
-                    value={summary.totalTime}
-                    color="#2196F3"
-                />
+                <div
+                    style={{
+                        position: "fixed",
+                        top: "16px",
+                        left: "16px",
+                        zIndex: 1000,
+                    }}
+                >
+                    <button
+                        onClick={() => navigate("/dashboard")}
+                        style={{
+                            backgroundColor: "#4c70afff",
+                            color: "#fff",
+                            padding: "6px 10px",
+                            fontSize: "13px",
+                            border: "none",
+                            borderRadius: "6px",
+                            cursor: "pointer",
+                            fontWeight: 500,
+                            boxShadow: "0 2px 6px rgba(0,0,0,0.2)"
+                        }}
+                    >
+                        ⬅ Go to Dashboard
+                    </button>
+                </div>
+                ``
+
+
+                <SummaryCard label="Correct" value={summary.correct} color="#4CAF50" />
+                <SummaryCard label="Wrong" value={summary.wrong} color="#F44336" />
+                <SummaryCard label="Not Attempted" value={summary.notAttempted} color="#9E9E9E" />
+                <SummaryCard label="Total Time (sec)" value={summary.totalTime} color="#2196F3" />
             </div>
+
 
             {/* ===== QUESTIONS LIST - FULL RESPONSIVE ===== */}
             <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
