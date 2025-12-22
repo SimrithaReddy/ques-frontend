@@ -191,9 +191,7 @@ export default function ResultPage() {
         );
     }
 
-    const handleNavigation = (path) => {
-        navigate(path);
-    };
+    
 
     /* ================= UI ================= */
     return (
