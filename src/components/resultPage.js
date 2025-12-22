@@ -261,7 +261,7 @@ export default function ResultPage() {
                                     color: "#333",
                                 }}
                             >
-                                Q{qIndex + 1}. {q.question}
+                                Q{qIndex + 1}. <span dangerouslySetInnerHTML={{ __html: q.question }} />
                             </h4>
 
                             <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
@@ -307,7 +307,7 @@ export default function ResultPage() {
                                                 }}
                                             />
                                             <span style={{ color, fontSize: "14px" }}>
-                                                {opt.text}
+                                                <span dangerouslySetInnerHTML={{ __html: opt.text }} />
                                                 {symbol}
                                             </span>
                                         </div>
