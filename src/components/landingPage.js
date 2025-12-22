@@ -27,8 +27,8 @@ export default function LandingPage() {
     const [chapterArr, setChapterArr] = React.useState([]);
     const [listingArr, setListingArr] = React.useState([]);
     const [selectedSubjectId, setSelectedSubjectId] = React.useState("");
-    const [selectedSubjectName, setSelectedSubjectName] = React.useState("");
-    const [selectedChapterName, setSelectedChapterName] = React.useState("");
+    // const [selectedSubjectName, setSelectedSubjectName] = React.useState("");
+    // const [selectedChapterName, setSelectedChapterName] = React.useState("");
     const [selectedChapterId, setSelectedChapterId] = React.useState("");
     const [ttlCount, setTtlCount] = React.useState(0);
     const [page, setPage] = React.useState(0);
