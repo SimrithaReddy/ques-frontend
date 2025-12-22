@@ -19,8 +19,8 @@ export default function TakeTest() {
     const [subjectArr, setSubjectArr] = React.useState([]);
     const [chapterArr, setChapterArr] = React.useState([]);
     const [selectedSubjectId, setSelectedSubjectId] = React.useState("");
-    const [selectedSubjectName, setSelectedSubjectName] = React.useState("");
-    const [selectedChapterName, setSelectedChapterName] = React.useState("");
+    // const [selectedSubjectName, setSelectedSubjectName] = React.useState("");
+    // const [selectedChapterName, setSelectedChapterName] = React.useState("");
     const [selectedChapterId, setSelectedChapterId] = React.useState("");
     const [selectedQuestionNumber, setSelectedQuestionNumber] = React.useState(30);
 
