@@ -6,6 +6,7 @@ import Layout from "../components/commonComponent";
 import TakeTest from "../components/takeTest";
 import AddTest from "../components/addtest";
 import ResultPage from "../components/resultPage";
+import AddQuestions from "../components/addQuestions";
 
 function App() {
     return (
@@ -19,6 +20,7 @@ function App() {
                         <Route path='/addtest' element={<AddTest />} />
                         <Route path='/result' element={<ResultPage />} />
                         <Route path='/result/:testId' element={<ResultPage />} />
+                        <Route path='/addQuestions' element={<AddQuestions />} />
                         <Route path='/dashboard' element={<LandingPage />} />
                     </Route>
                 </Routes>
