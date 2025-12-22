@@ -27,11 +27,16 @@ export default function LandingPage() {
     const [chapterArr, setChapterArr] = React.useState([]);
     const [listingArr, setListingArr] = React.useState([]);
     const [selectedSubjectId, setSelectedSubjectId] = React.useState("");
-    // const [selectedSubjectName, setSelectedSubjectName] = React.useState("");
-    // const [selectedChapterName, setSelectedChapterName] = React.useState("");
+    const [selectedSubjectName, setSelectedSubjectName] = React.useState("");
+    const [selectedChapterName, setSelectedChapterName] = React.useState("");
     const [selectedChapterId, setSelectedChapterId] = React.useState("");
     const [ttlCount, setTtlCount] = React.useState(0);
+    const [additionalData, setAdditionalData] = React.useState({});
     const [page, setPage] = React.useState(0);
+    const [pageMetaObj, setPageMetaObj] = React.useState({});
+    const [searchText, setSearchText] = React.useState("");
+    const [subjectSearchText, setSubjectSearchText] = React.useState("");
+
     const rowsPerPage = 10;
 
 
@@ -81,32 +86,58 @@ export default function LandingPage() {
     };
 
     /* ================= SEARCH ================= */
-    const handleSearch = async () => {
+    const handleSearch = async (pageNum = 1) => {
         const userData = JSON.parse(localStorage.getItem("userData"));
 
         const payload = {
             user_id: userData?._id,
             subject_id: selectedSubjectId,
-            chapter_id: selectedChapterId
+            chapter_id: selectedChapterId,
+            page: pageNum
         };
 
+        const strPayload = JSON.stringify(payload);
+
+        // ✅ READ FROM CACHE
+        if (pageMetaObj?.[strPayload]?.[pageNum]) {
+            setListingArr(pageMetaObj[strPayload][pageNum]);
+            return;
+        }
+
+        // 🔥 API CALL
         const res = await axios.post(
             `${commonData.apiBAseUrl}getTestListings`,
             payload
         );
 
-        const resData = res?.data || {};
+        const { data } = res?.data || {};
+        const { ttl_count, additionalData, getData } = data || {};
 
-        const { data } = resData;
-
-        const { ttl_count, getData } = data || {};
         setListingArr(getData || []);
         setTtlCount(ttl_count || 0);
+        setAdditionalData(additionalData || {});
+
+        // ✅ SAVE TO CACHE (IMMUTABLE)
+        setPageMetaObj(prev => ({
+            ...prev,
+            [strPayload]: {
+                ...(prev[strPayload] || {}),
+                [pageNum]: getData
+            }
+        }));
+
+
     };
+
 
     /* ================= NAVIGATION ================= */
     const handleClickOpen = () => {
         navigate("/taketest");
+    };
+
+    /* ================= NAVIGATION ================= */
+    const handleAddQuestionsBtn = () => {
+        navigate("/addQuestions");
     };
 
     /* ================= RESUME ================= */
@@ -126,21 +157,28 @@ export default function LandingPage() {
     const formatDate = (dateStr) => {
         const date = new Date(dateStr);
 
-        return date.toLocaleDateString("en-IN", {
+        const datePart = date.toLocaleDateString("en-IN", {
             day: "2-digit",
             month: "short",
             year: "numeric"
         });
+
+        const timePart = date.toLocaleTimeString("en-IN", {
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false
+        });
+
+        return `${datePart} ${timePart}`;
     };
 
-    const handleChangePage = (event, newPage) => {
+    const handleChangePage = async (event, newPage) => {
+        console.log(newPage + 1, "newPage + 1>>>>>>>>>>>>>>");
         setPage(newPage);
+        await handleSearch(newPage + 1)
     };
 
-    const paginatedData = listingArr.slice(
-        page * rowsPerPage,
-        page * rowsPerPage + rowsPerPage
-    );
+
 
     // console.log(listingArr, ttlCount, "listingArr,ttlCount>>>>>>>>>>>>>>>>>");
 
@@ -154,6 +192,8 @@ export default function LandingPage() {
                 <Autocomplete
                     disablePortal
                     options={subjectArr}
+                    inputValue={subjectSearchText}
+                    onInputChange={(e, value) => setSubjectSearchText(value)}
                     getOptionLabel={(option) => option.name}
                     onChange={handleSubjectChange}
                     sx={{ width: 250 }}
@@ -161,29 +201,67 @@ export default function LandingPage() {
                         <TextField {...params} label="Select Subject" />
                     }
                 />
-
                 <Autocomplete
                     disablePortal
                     options={chapterArr}
-                    getOptionLabel={(option) => option.chap_name}
+                    getOptionLabel={(option) => option?.chap_name || ""}
+                    inputValue={searchText}
+                    onInputChange={(e, value) => setSearchText(value)}
                     onChange={handleChapterChange}
                     sx={{ width: 250 }}
-                    renderInput={(params) =>
+                    renderInput={(params) => (
                         <TextField {...params} label="Select Chapter" />
-                    }
+                    )}
                 />
 
-                <Button variant="contained" onClick={handleSearch}>
+
+
+                <Button variant="contained" onClick={() => handleSearch(1)}>
                     Search
                 </Button>
 
                 <Button variant="contained" color="success" onClick={handleClickOpen}>
                     Take Test
                 </Button>
+
+                <Button variant="contained" color="secondary" onClick={handleAddQuestionsBtn}>
+                    Add Questions
+                </Button>
+
+
             </div>
 
-            {/* ===== COUNT ===== */}
-            <p><b>Total Tests:</b> {ttlCount}</p>
+            <div style={{ marginBottom: "12px" }}>
+                {/* Subject / Chapter */}
+                <div
+                    style={{
+                        display: "grid",
+                        gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+                        gap: "12px",
+                        marginBottom: "10px",
+                        fontSize: "14px"
+                    }}
+                >
+                    <div><b>Subject Name:</b> {selectedSubjectName}</div>
+                    <div><b>Chapter Name:</b> {selectedChapterName}</div>
+                </div>
+
+                {/* Counts */}
+                <div
+                    style={{
+                        display: "grid",
+                        gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+                        gap: "12px",
+                        fontSize: "14px"
+                    }}
+                >
+                    <div><b>Total Tests Taken:</b> {ttlCount}</div>
+                    <div><b>Total Marks:</b> {additionalData?.ttl_test_marks}</div>
+                    <div><b>Total Achieved Marks:</b> {additionalData?.ttl_user_achieved_marks}</div>
+                    <div><b>Total Score:</b> {additionalData?.score}</div>
+                </div>
+            </div>
+
             <TablePagination
                 component="div"
                 count={ttlCount}          // total tests from backend
@@ -200,6 +278,7 @@ export default function LandingPage() {
                         <TableRow>
                             <TableCell><b>Test Name</b></TableCell>
                             <TableCell><b>Created At</b></TableCell>
+                            <TableCell align="center"><b>Score</b></TableCell>
                             <TableCell align="center"><b>Total Marks</b></TableCell>
                             <TableCell align="center"><b>Achieved Marks</b></TableCell>
                             <TableCell align="center"><b>No of Questions</b></TableCell>
@@ -211,10 +290,11 @@ export default function LandingPage() {
                     </TableHead>
 
                     <TableBody>
-                        {paginatedData.map((row) => (
+                        {listingArr.map((row) => (
                             <TableRow key={row._id}>
                                 <TableCell>{row.test_name}</TableCell>
                                 <TableCell>{formatDate(row.createdAt)}</TableCell>
+                                <TableCell align="center">{row.score}</TableCell>
                                 <TableCell align="center">{row.ttl_test_marks}</TableCell>
                                 <TableCell align="center">{row.ttl_user_achieved_marks}</TableCell>
 
