@@ -16,7 +16,6 @@ export default function AddTest() {
     const [currentIndex, setCurrentIndex] = React.useState(0);
     const [responseObj, setResponseObj] = React.useState({});
     const [questionStatus, setQuestionStatus] = React.useState({});
-    const [timeSpent, setTimeSpent] = React.useState({});
     const [timeResponseId, setTimeResponseId] = React.useState({});
     const apiCalled = React.useRef(false);
 
@@ -39,13 +38,14 @@ export default function AddTest() {
         subject_name,
         chapter_id: chapterId,
         q_no: questionNo,
-        test_response_id
+        // test_response_id
     } = testData;
 
 
 
     /* ================= FETCH QUESTIONS ================= */
     // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line
     useEffect(() => {
         if (!testData) return;
         if (apiCalled.current) return;
@@ -244,7 +244,7 @@ export default function AddTest() {
             {/* ===== QUESTION AREA ===== */}
             <div style={{ flex: 3 }}>
                 <h3>
-                    Q.{currentIndex + 1} {currentQuestion.question}
+                    Q.{currentIndex + 1} <span dangerouslySetInnerHTML={{ __html: currentQuestion.question }} />
                 </h3>
 
                 {currentQuestion.options.map((opt) => {
@@ -266,9 +266,11 @@ export default function AddTest() {
                                 }}
                             />
 
-                            <span>
-                                {opt.text}
-                            </span>
+                            {/* <span>
+                                { }
+                            </span> */}
+
+                            <span dangerouslySetInnerHTML={{ __html: opt.text }} />
                         </div>
                     );
                 })}
