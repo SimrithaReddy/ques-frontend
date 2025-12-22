@@ -46,6 +46,7 @@ export default function AddTest() {
     /* ================= FETCH QUESTIONS ================= */
     // eslint-disable-next-line react-hooks/exhaustive-deps
     // eslint-disable-next-line
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     useEffect(() => {
         if (!testData) return;
         if (apiCalled.current) return;
