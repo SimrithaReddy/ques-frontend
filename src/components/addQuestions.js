@@ -20,7 +20,7 @@ export default function AddQuestions() {
     const [subjectSearchText, setSubjectSearchText] = React.useState("");
     const [aiData, setAiData] = React.useState([]);
 
-    const [questionType, setQuestionType] = React.useState("text");
+    const [questionType, setQuestionType] = React.useState("ai");
     const [htmlContent, setHtmlContent] = React.useState("");
 
     // Add these states in your component:
@@ -612,10 +612,11 @@ export default function AddQuestions() {
                         fullWidth
                         size="small"
                     >
+                            
+                        <MenuItem value="ai">Generate by AI</MenuItem>
                         <MenuItem value="text">Plain Text</MenuItem>
                         {/* <MenuItem value="html">HTML Content</MenuItem> */}
                         <MenuItem value="api">API Format (JSON)</MenuItem>
-                        <MenuItem value="ai">Generate by AI</MenuItem>
                     </TextField>
 
                     <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
@@ -702,3 +703,4 @@ export default function AddQuestions() {
         </Container>
     );
 }
+
