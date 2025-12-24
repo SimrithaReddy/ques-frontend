@@ -7,6 +7,7 @@ import TakeTest from "../components/takeTest";
 import AddTest from "../components/addtest";
 import ResultPage from "../components/resultPage";
 import AddQuestions from "../components/addQuestions";
+import QuestionsListingPage from "../components/questionslistingPage";
 
 function App() {
     return (
@@ -22,6 +23,7 @@ function App() {
                         <Route path='/result/:testId' element={<ResultPage />} />
                         <Route path='/addQuestions' element={<AddQuestions />} />
                         <Route path='/dashboard' element={<LandingPage />} />
+                        <Route path='/questions-listing' element={<QuestionsListingPage />} />
                     </Route>
                 </Routes>
             </HashRouter>

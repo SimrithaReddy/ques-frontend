@@ -7,8 +7,16 @@ import TextField from '@mui/material/TextField';
 import { useNavigate } from 'react-router-dom';
 import { commonData } from '../utils/commonData';
 import { encryptData } from '../utils/crypto';
-
-
+import SearchIcon from '@mui/icons-material/Search';
+import PlayArrowIcon from '@mui/icons-material/PlayArrow';
+import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
+import MenuBookIcon from '@mui/icons-material/MenuBook';
+import CloseIcon from '@mui/icons-material/Close';
+import IconButton from '@mui/material/IconButton';
+import Dialog from '@mui/material/Dialog';
+import DialogTitle from '@mui/material/DialogTitle';
+import DialogContent from '@mui/material/DialogContent';
+import Chip from '@mui/material/Chip';
 import {
     Table,
     TableBody,
@@ -17,12 +25,18 @@ import {
     TableContainer,
     TableHead,
     TableRow,
-    Paper
+    Paper,
+    Box,
+    Typography,
+    useTheme,
+    useMediaQuery
 } from "@mui/material";
 
 export default function LandingPage() {
-
     const navigate = useNavigate();
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+
     const [subjectArr, setSubjectArr] = React.useState([]);
     const [chapterArr, setChapterArr] = React.useState([]);
     const [listingArr, setListingArr] = React.useState([]);
@@ -36,10 +50,10 @@ export default function LandingPage() {
     const [pageMetaObj, setPageMetaObj] = React.useState({});
     const [searchText, setSearchText] = React.useState("");
     const [subjectSearchText, setSubjectSearchText] = React.useState("");
+    const [openScoreModal, setOpenScoreModal] = React.useState(false);
+    const [scoreData, setScoreData] = React.useState(null);
 
     const rowsPerPage = 10;
-
-
 
     /* ================= FETCH SUBJECTS ================= */
     useEffect(() => {
@@ -59,12 +73,10 @@ export default function LandingPage() {
     /* ================= SUBJECT CHANGE ================= */
     const handleSubjectChange = async (event, value) => {
         if (!value) return;
-
         setSelectedSubjectId(value._id);
         setSelectedSubjectName(value.name);
         setSelectedChapterName("");
         setSelectedChapterId("");
-
         try {
             const res = await axios.post(
                 `${commonData.apiBAseUrl}getChapterSubject?subject_id=${value._id}`,
@@ -87,108 +99,336 @@ export default function LandingPage() {
 
     /* ================= SEARCH ================= */
     const handleSearch = async (pageNum = 1) => {
-        const userData = JSON.parse(localStorage.getItem("userData"));
-
+        const userData = JSON.parse(localStorage.getItem("userData") || '{}');
         const payload = {
             user_id: userData?._id,
             subject_id: selectedSubjectId,
             chapter_id: selectedChapterId,
             page: pageNum
         };
-
         const strPayload = JSON.stringify(payload);
 
-        // ✅ READ FROM CACHE
         if (pageMetaObj?.[strPayload]?.[pageNum]) {
             setListingArr(pageMetaObj[strPayload][pageNum]);
             return;
         }
 
-        // 🔥 API CALL
-        const res = await axios.post(
-            `${commonData.apiBAseUrl}getTestListings`,
-            payload
-        );
+        try {
+            const res = await axios.post(
+                `${commonData.apiBAseUrl}getTestListings`,
+                payload
+            );
+            const { data } = res?.data || {};
+            const { ttl_count, additionalData, getData } = data || {};
 
-        const { data } = res?.data || {};
-        const { ttl_count, additionalData, getData } = data || {};
+            setListingArr(getData || []);
+            setTtlCount(ttl_count || 0);
+            setAdditionalData(additionalData || {});
 
-        setListingArr(getData || []);
-        setTtlCount(ttl_count || 0);
-        setAdditionalData(additionalData || {});
+            setPageMetaObj(prev => ({
+                ...prev,
+                [strPayload]: {
+                    ...(prev[strPayload] || {}),
+                    [pageNum]: getData
+                }
+            }));
+        } catch (error) {
+            console.error('Search failed:', error);
+        }
+    };
 
-        // ✅ SAVE TO CACHE (IMMUTABLE)
-        setPageMetaObj(prev => ({
-            ...prev,
-            [strPayload]: {
-                ...(prev[strPayload] || {}),
-                [pageNum]: getData
+    /* ================= CHECK SCORE ================= */
+    const handleCheckScore = async () => {
+        try {
+            const userData = JSON.parse(localStorage.getItem("userData") || '{}');
+
+            if (!userData?._id) {
+                alert('Please login first');
+                return;
             }
-        }));
 
+            const res = await axios.post(`${commonData.apiBAseUrl}getChapterWiseScores`, {
+                user_id: userData._id,
+                subject_id: selectedSubjectId || '',
+                chapter_id: selectedChapterId || '',
+            });
 
+            const resultantObj = res.data.data;
+            setScoreData(resultantObj);
+            setOpenScoreModal(true);
+        } catch (error) {
+            console.error('Score API failed:', error);
+            alert('Failed to fetch score data');
+        }
     };
-
 
     /* ================= NAVIGATION ================= */
-    const handleClickOpen = () => {
-        navigate("/taketest");
-    };
+    const handleClickOpen = () => navigate("/taketest");
+    const handleAddQuestionsBtn = () => navigate("/addQuestions");
+    const handleQuestionsListingNavigation = () => navigate("/questions-listing");
 
-    /* ================= NAVIGATION ================= */
-    const handleAddQuestionsBtn = () => {
-        navigate("/addQuestions");
-    };
 
-    /* ================= RESUME ================= */
     const handleResume = (value) => {
-        const toEncryptValue = {
-            test_response_id: value._id,
-        };
-
-
+        const toEncryptValue = { test_response_id: value._id };
         const encryptedData = encryptData(toEncryptValue);
-
-        console.log(encryptedData, "encryptedData>>>>>>>>>>>>>>");
-
         navigate(`/addtest?data=${encodeURIComponent(encryptedData)}`);
     };
 
     const formatDate = (dateStr) => {
         const date = new Date(dateStr);
 
-        const datePart = date.toLocaleDateString("en-IN", {
-            day: "2-digit",
-            month: "short",
-            year: "numeric"
-        });
+        // Extract exact date components
+        const day = date.getUTCDate().toString().padStart(2, '0');
+        const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+            "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const month = monthNames[date.getUTCMonth()];
+        const year = date.getUTCFullYear();
 
-        const timePart = date.toLocaleTimeString("en-IN", {
-            hour: "2-digit",
-            minute: "2-digit",
-            hour12: false
-        });
+        // Extract exact time components (24hr format)
+        const hours = date.getUTCHours().toString().padStart(2, '0');
+        const minutes = date.getUTCMinutes().toString().padStart(2, '0');
 
-        return `${datePart} ${timePart}`;
+        return `${day} ${month} ${year} ${hours}:${minutes}`;
     };
+
 
     const handleChangePage = async (event, newPage) => {
-        console.log(newPage + 1, "newPage + 1>>>>>>>>>>>>>>");
         setPage(newPage);
-        await handleSearch(newPage + 1)
+        await handleSearch(newPage + 1);
+    };
+
+    /* ================= SCORE MODAL ================= */
+    const ScoreModal = () => {
+        if (!scoreData?.arr?.length) return null;
+
+        return (
+            <Dialog
+                open={openScoreModal}
+                onClose={() => setOpenScoreModal(false)}
+                maxWidth="lg"
+                fullWidth
+                PaperProps={{
+                    sx: {
+                        width: '95%',
+                        maxWidth: 1200,
+                        height: '90vh',
+                        maxHeight: '90vh'
+                    }
+                }}
+            >
+                <DialogTitle
+                    sx={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        p: 3
+                    }}
+                >
+                    <Typography variant="h5" fontWeight="bold">
+                        {scoreData.type === 'subject'
+                            ? '📚 Subject-wise'
+                            : '📖 Chapter-wise'}{' '}
+                        Score Summary
+                    </Typography>
+                    <IconButton onClick={() => setOpenScoreModal(false)} size="large">
+                        <CloseIcon fontSize="medium" />
+                    </IconButton>
+                </DialogTitle>
+
+                <DialogContent sx={{ p: 2, overflow: 'hidden' }}>
+                    {/* Overall Score Card – slightly smaller */}
+                    <Paper
+                        elevation={3}
+                        sx={{
+                            px: 3,
+                            py: 2,                 // ↓ was 3, reduce height
+                            mb: 2,                 // ↓ less gap below card
+                            textAlign: 'center',
+                            bgcolor: '#f9fff9'
+                        }}
+                    >
+                        <Typography
+                            sx={{
+                                fontWeight: 800,
+                                color: 'success.main',
+                                fontSize: { xs: '2.8rem', md: '3.8rem' }, // a bit smaller
+                                lineHeight: 1.1,
+                                mb: 1.5
+                            }}
+                        >
+                            {scoreData.overAllScore}%
+                        </Typography>
+
+                        <Typography
+                            variant="subtitle1"
+                            sx={{ color: 'black', mb: 0.8, opacity: 3.20 }}
+                        >
+                            <b>{scoreData.tests_taken}</b> Tests Completed
+                        </Typography>
+
+                        {/* 47 / 80 in one line */}
+                        <Typography
+                            variant="subtitle2"
+                            sx={{ color: 'black', opacity: 3.20 }}
+                        >
+                            Marks:&nbsp;
+                            <b style={{ color: '#146d17ff', fontWeight: 700 }}>
+                                {scoreData.ttl_user_achieved_marks?.toLocaleString() || 0}
+                            </b>
+                            &nbsp;/&nbsp;
+                            <b>{scoreData.ttl_test_marks?.toLocaleString() || 0}</b>
+                        </Typography>
+
+
+                         {/* 47 / 80 in one line */}
+                        <Typography
+                            variant="subtitle2"
+                            sx={{ color: 'black', opacity: 3.20 }}
+                        >
+                            80% Above:&nbsp;
+                            <b style={{ color: '#146d17ff', fontWeight: 700 }}>
+                                {scoreData.aboveLine?.toLocaleString() || 0}
+                            </b>
+                            &nbsp;/&nbsp;
+                            <b>{scoreData.belowLine?.toLocaleString() || 0}</b>
+                        </Typography>
+
+
+                    </Paper>
+
+                    {/* Score Table */}
+                    <Paper sx={{ height: 'calc(100% - 180px)', overflow: 'auto' }}>
+                        <TableContainer sx={{ maxHeight: '100%' }}>
+                            <Table stickyHeader>
+                                <Table stickyHeader>
+                                    <TableHead sx={{ bgcolor: 'grey.50' }}>
+                                        <TableRow>
+                                            {/* 1) Chapter – no huge minWidth */}
+                                            <TableCell
+                                                sx={{
+                                                    fontWeight: 'bold',
+                                                    fontSize: '1rem',
+                                                    maxWidth: 400
+                                                }}
+                                            >
+                                                {scoreData.type === 'subject' ? '📚 Subject' : '📖 Chapter'}
+                                            </TableCell>
+
+                                            {/* 2) Marks – comes first among numeric columns */}
+                                            <TableCell
+                                                sx={{
+                                                    fontWeight: 'bold',
+                                                    textAlign: 'center',
+                                                    width: 130,
+                                                    px: 1.5
+                                                }}
+                                            >
+                                                Marks
+                                            </TableCell>
+
+                                            {/* 3) Score */}
+                                            <TableCell
+                                                sx={{
+                                                    fontWeight: 'bold',
+                                                    textAlign: 'center',
+                                                    width: 130,
+                                                    px: 1.5
+                                                }}
+                                            >
+                                                Score
+                                            </TableCell>
+
+                                            {/* 4) Tests */}
+                                            <TableCell
+                                                sx={{
+                                                    fontWeight: 'bold',
+                                                    textAlign: 'center',
+                                                    width: 80,
+                                                    px: 1.5
+                                                }}
+                                            >
+                                                Tests
+                                            </TableCell>
+                                        </TableRow>
+                                    </TableHead>
+
+                                    <TableBody>
+                                        {scoreData.arr.map((item, index) => {
+                                            const scoreNum = parseFloat(item.score || '0');
+                                            const color =
+                                                scoreNum >= 70 ? 'success' : scoreNum >= 50 ? 'warning' : 'error';
+
+                                            return (
+                                                <TableRow
+                                                    key={index}
+                                                    hover
+                                                    sx={{ '&:hover': { bgcolor: 'grey.50' } }}
+                                                >
+                                                    {/* Chapter */}
+                                                    <TableCell sx={{ fontWeight: 500 }}>
+                                                        {item.subject_name || item.chap_name}
+                                                    </TableCell>
+
+                                                    {/* Marks – 15 / 20 in one line */}
+                                                    <TableCell align="center" sx={{ px: 1.5 }}>
+                                                        <Typography
+                                                            component="span"
+                                                            sx={{ color: 'success.main', fontWeight: 'bold' }}
+                                                        >
+                                                            {item.ttl_user_achieved_marks?.toLocaleString() || 0}
+                                                        </Typography>
+                                                        <Typography
+                                                            component="span"
+                                                            sx={{ color: 'text.secondary', ml: 0.5 }}
+                                                        >
+                                                            / {item.ttl_test_marks?.toLocaleString() || 0}
+                                                        </Typography>
+                                                    </TableCell>
+
+                                                    {/* Score */}
+                                                    <TableCell align="center" sx={{ px: 1.5 }}>
+                                                        <Chip
+                                                            label={item.score ? `${item.score}%` : '0%'}
+                                                            color={color}
+                                                            variant="filled"
+                                                            size="medium"
+                                                            sx={{ fontWeight: 'bold' }}
+                                                        />
+                                                    </TableCell>
+
+                                                    {/* Tests */}
+                                                    <TableCell
+                                                        align="center"
+                                                        sx={{ fontSize: '1.05rem', fontWeight: 'bold', px: 1.5 }}
+                                                    >
+                                                        {item.tests_taken}
+                                                    </TableCell>
+                                                </TableRow>
+                                            );
+                                        })}
+                                    </TableBody>
+                                </Table>
+
+                            </Table>
+                        </TableContainer>
+                    </Paper>
+                </DialogContent>
+            </Dialog>
+        );
     };
 
 
 
-    // console.log(listingArr, ttlCount, "listingArr,ttlCount>>>>>>>>>>>>>>>>>");
-
-
-    /* ================= UI ================= */
     return (
-        <div style={{ padding: "2rem" }}>
-
+        <Box sx={{ p: { xs: 2, sm: 3, md: 4 }, maxWidth: '100%', mx: 'auto' }}>
             {/* ===== FILTER SECTION ===== */}
-            <div style={{ display: "flex", gap: "1rem", marginBottom: "2rem" }}>
+            <Box sx={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                gap: 2,
+                mb: 4,
+                alignItems: { xs: 'flex-start', md: 'center' }
+            }}>
                 <Autocomplete
                     disablePortal
                     options={subjectArr}
@@ -196,10 +436,8 @@ export default function LandingPage() {
                     onInputChange={(e, value) => setSubjectSearchText(value)}
                     getOptionLabel={(option) => option.name}
                     onChange={handleSubjectChange}
-                    sx={{ width: 250 }}
-                    renderInput={(params) =>
-                        <TextField {...params} label="Select Subject" />
-                    }
+                    sx={{ width: { xs: '100%', sm: 250 } }}
+                    renderInput={(params) => <TextField {...params} label="Select Subject" />}
                 />
                 <Autocomplete
                     disablePortal
@@ -208,119 +446,145 @@ export default function LandingPage() {
                     inputValue={searchText}
                     onInputChange={(e, value) => setSearchText(value)}
                     onChange={handleChapterChange}
-                    sx={{ width: 250 }}
-                    renderInput={(params) => (
-                        <TextField {...params} label="Select Chapter" />
-                    )}
+                    sx={{ width: { xs: '100%', sm: 250 } }}
+                    renderInput={(params) => <TextField {...params} label="Select Chapter" />}
                 />
-
-
-
-                <Button variant="contained" onClick={() => handleSearch(1)}>
+                <Button
+                    variant="contained"
+                    startIcon={<SearchIcon />}
+                    onClick={() => handleSearch(1)}
+                    size={isMobile ? 'medium' : 'large'}
+                >
                     Search
                 </Button>
-
-                <Button variant="contained" color="success" onClick={handleClickOpen}>
+                <Button
+                    variant="contained"
+                    color="success"
+                    startIcon={<PlayArrowIcon />}
+                    onClick={handleClickOpen}
+                    size={isMobile ? 'medium' : 'large'}
+                >
                     Take Test
                 </Button>
-
-                <Button variant="contained" color="secondary" onClick={handleAddQuestionsBtn}>
+                <Button
+                    variant="contained"
+                    color="secondary"
+                    startIcon={<AddCircleOutlineIcon />}
+                    onClick={handleAddQuestionsBtn}
+                    size={isMobile ? 'medium' : 'large'}
+                >
                     Add Questions
                 </Button>
-
-
-            </div>
-
-            <div style={{ marginBottom: "12px" }}>
-                {/* Subject / Chapter */}
-                <div
-                    style={{
-                        display: "grid",
-                        gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-                        gap: "12px",
-                        marginBottom: "10px",
-                        fontSize: "14px"
-                    }}
+                <Button
+                    variant="contained"
+                    color="info"
+                    startIcon={<MenuBookIcon />}
+                    onClick={handleCheckScore}
+                    size={isMobile ? 'medium' : 'large'}
                 >
-                    <div><b>Subject Name:</b> {selectedSubjectName}</div>
-                    <div><b>Chapter Name:</b> {selectedChapterName}</div>
-                </div>
-
-                {/* Counts */}
-                <div
-                    style={{
-                        display: "grid",
-                        gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
-                        gap: "12px",
-                        fontSize: "14px"
-                    }}
+                    📊 Chapter-wise Score
+                </Button>
+                <Button
+                    variant="contained"
+                    color="info"
+                    startIcon={<MenuBookIcon />}
+                    onClick={handleQuestionsListingNavigation}
+                    size={isMobile ? 'medium' : 'large'}
                 >
-                    <div><b>Total Tests Taken:</b> {ttlCount}</div>
-                    <div><b>Total Marks:</b> {additionalData?.ttl_test_marks}</div>
-                    <div><b>Total Achieved Marks:</b> {additionalData?.ttl_user_achieved_marks}</div>
-                    <div><b>Total Score:</b> {additionalData?.score}</div>
-                </div>
-            </div>
+                    📊 Questions Listing
+                </Button>
+            </Box>
 
-            <TablePagination
-                component="div"
-                count={ttlCount}          // total tests from backend
-                page={page}
-                onPageChange={handleChangePage}
-                rowsPerPage={rowsPerPage}
-                rowsPerPageOptions={[10]}
-            />
+            {/* ===== STATS SECTION ===== */}
+            <Box sx={{ mb: 3 }}>
+                <Box sx={{
+                    display: 'grid',
+                    gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' },
+                    gap: 2,
+                    mb: 2
+                }}>
+                    <Paper sx={{ p: 2, textAlign: 'center' }}>
+                        <Typography variant="h6" color="text.secondary">Subject</Typography>
+                        <Typography variant="h5" fontWeight="bold">{selectedSubjectName}</Typography>
+                    </Paper>
+                    <Paper sx={{ p: 2, textAlign: 'center' }}>
+                        <Typography variant="h6" color="text.secondary">Chapter</Typography>
+                        <Typography variant="h5" fontWeight="bold">{selectedChapterName}</Typography>
+                    </Paper>
+                    <Paper sx={{ p: 2, textAlign: 'center' }}>
+                        <Typography variant="h6" color="text.secondary">Tests Taken</Typography>
+                        <Typography variant="h5" fontWeight="bold">{ttlCount}</Typography>
+                    </Paper>
+                    <Paper sx={{ p: 2, textAlign: 'center' }}>
+                        <Typography variant="h6" color="text.secondary">Overall Score</Typography>
+                        <Typography variant="h5" color="primary" fontWeight="bold">
+                            {additionalData?.score || 0}%
+                        </Typography>
+                    </Paper>
+                </Box>
+            </Box>
+
+            <ScoreModal />
+
+            {/* ===== PAGINATION & TABLE ===== */}
+            <Box sx={{ mb: 2 }}>
+                <TablePagination
+                    component="div"
+                    count={ttlCount}
+                    page={page}
+                    onPageChange={handleChangePage}
+                    rowsPerPage={rowsPerPage}
+                    rowsPerPageOptions={[10]}
+                    showFirstButton
+                    showLastButton
+                />
+            </Box>
 
             {/* ===== LISTING TABLE ===== */}
-            <TableContainer component={Paper}>
-                <Table>
-                    <TableHead>
+            <TableContainer component={Paper} sx={{ borderRadius: 2, overflow: 'hidden' }}>
+                <Table stickyHeader>
+                    <TableHead sx={{ bgcolor: 'primary.main' }}>
                         <TableRow>
-                            <TableCell><b>Test Name</b></TableCell>
-                            <TableCell><b>Created At</b></TableCell>
-                            <TableCell align="center"><b>Score</b></TableCell>
-                            <TableCell align="center"><b>Total Marks</b></TableCell>
-                            <TableCell align="center"><b>Achieved Marks</b></TableCell>
-                            <TableCell align="center"><b>No of Questions</b></TableCell>
-                            <TableCell align="center"><b>Correct</b></TableCell>
-                            <TableCell align="center"><b>Wrong</b></TableCell>
-                            <TableCell align="center"><b>Not Attempted</b></TableCell>
-                            <TableCell align="center"><b>Action</b></TableCell>
+                            <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Test Name</TableCell>
+                            <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Created</TableCell>
+                            <TableCell sx={{ color: 'white', fontWeight: 'bold', textAlign: 'center' }}>Score</TableCell>
+                            <TableCell sx={{ color: 'white', fontWeight: 'bold', textAlign: 'center' }}>Total Marks</TableCell>
+                            <TableCell sx={{ color: 'white', fontWeight: 'bold', textAlign: 'center' }}>Achieved</TableCell>
+                            <TableCell sx={{ color: 'white', fontWeight: 'bold', textAlign: 'center' }}>Questions</TableCell>
+                            <TableCell sx={{ color: 'white', fontWeight: 'bold', textAlign: 'center' }}>✓ Correct</TableCell>
+                            <TableCell sx={{ color: 'white', fontWeight: 'bold', textAlign: 'center' }}>✗ Wrong</TableCell>
+                            <TableCell sx={{ color: 'white', fontWeight: 'bold', textAlign: 'center' }}>— Not Attempted</TableCell>
+                            <TableCell sx={{ color: 'white', fontWeight: 'bold', textAlign: 'center' }}>Action</TableCell>
                         </TableRow>
                     </TableHead>
-
                     <TableBody>
                         {listingArr.map((row) => (
-                            <TableRow key={row._id}>
+                            <TableRow key={row._id} hover>
                                 <TableCell>{row.test_name}</TableCell>
                                 <TableCell>{formatDate(row.createdAt)}</TableCell>
-                                <TableCell align="center">{row.score}</TableCell>
-                                <TableCell align="center">{row.ttl_test_marks}</TableCell>
-                                <TableCell align="center">{row.ttl_user_achieved_marks}</TableCell>
-
-                                <TableCell align="center" style={{ color: "green" }}>
-                                    {row.ques_count}
+                                <TableCell align="center" sx={{ fontWeight: 'bold', color: 'success.main' }}>
+                                    {row.score}%
                                 </TableCell>
-
-                                <TableCell align="center" style={{ color: "green" }}>
+                                <TableCell align="center">{row.ttl_test_marks}</TableCell>
+                                <TableCell align="center" sx={{ color: 'primary.main', fontWeight: 'bold' }}>
+                                    {row.ttl_user_achieved_marks}
+                                </TableCell>
+                                <TableCell align="center" sx={{ color: 'success.main' }}>{row.ques_count}</TableCell>
+                                <TableCell align="center" sx={{ color: 'success.main', fontWeight: 'bold' }}>
                                     {row.crct_ques_count}
                                 </TableCell>
-
-                                <TableCell align="center" style={{ color: "red" }}>
+                                <TableCell align="center" sx={{ color: 'error.main', fontWeight: 'bold' }}>
                                     {row.wrng_ques_count}
                                 </TableCell>
-
-                                <TableCell align="center" style={{ color: "gray" }}>
+                                <TableCell align="center" sx={{ color: 'text.secondary' }}>
                                     {row.notAttempted_ques_count}
                                 </TableCell>
-
                                 <TableCell align="center">
                                     {row.submission_sts === 1 && (
                                         <Button size="small" variant="contained" onClick={() => handleResume(row)}>
                                             Resume
                                         </Button>
                                     )}
-
                                     {row.submission_sts === 2 && (
                                         <Button
                                             size="small"
@@ -334,19 +598,18 @@ export default function LandingPage() {
                                 </TableCell>
                             </TableRow>
                         ))}
-
                         {!listingArr.length && (
                             <TableRow>
-                                <TableCell colSpan={9} align="center">
-                                    No Tests Found
+                                <TableCell colSpan={10} align="center" sx={{ py: 4 }}>
+                                    <Typography variant="h6" color="text.secondary">
+                                        No Tests Found
+                                    </Typography>
                                 </TableCell>
                             </TableRow>
                         )}
                     </TableBody>
-
                 </Table>
             </TableContainer>
-
-        </div>
+        </Box>
     );
 }

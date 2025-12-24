@@ -118,18 +118,19 @@ function EditableExplanation({ q, onSave }) {
 }
 
 export default function ResultPage() {
-
     const navigate = useNavigate();
-
     const { testId } = useParams();
 
     const [questionsArr, setQuestionsArr] = useState([]);
+    const [filteredQuestions, setFilteredQuestions] = useState([]);
     const [summary, setSummary] = useState({
         correct: 0,
         wrong: 0,
         notAttempted: 0,
         totalTime: 0,
     });
+    const [searchTerm, setSearchTerm] = useState("");
+    const [filterStatus, setFilterStatus] = useState("all"); // all, correct, wrong, notAttempted
 
     console.log(testId, "testId>>>>>>>>>>>");
 
@@ -175,6 +176,33 @@ export default function ResultPage() {
         if (testId) fetchResult();
     }, [testId]);
 
+    /* ================= FILTER & SEARCH LOGIC ================= */
+    useEffect(() => {
+        let filtered = [...questionsArr];
+
+        // Status filter
+        if (filterStatus !== "all") {
+            filtered = filtered.filter((q) => {
+                if (filterStatus === "correct") return q.res_sts === 1;
+                if (filterStatus === "wrong") return q.res_sts === 2;
+                if (filterStatus === "notAttempted") return q.res_sts !== 1 && q.res_sts !== 2;
+                return true;
+            });
+        }
+
+        // Search filter
+        if (searchTerm.trim()) {
+            filtered = filtered.filter((q) =>
+                q.question.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                q.options.some((opt) =>
+                    opt.text.toLowerCase().includes(searchTerm.toLowerCase())
+                )
+            );
+        }
+
+        setFilteredQuestions(filtered);
+    }, [questionsArr, searchTerm, filterStatus]);
+
     if (!questionsArr.length) {
         return (
             <div
@@ -186,12 +214,10 @@ export default function ResultPage() {
                     fontSize: "18px",
                 }}
             >
-                Loading Result...
+                No Questions Found...
             </div>
         );
-    }
-
-    
+    };
 
     /* ================= UI ================= */
     return (
@@ -212,6 +238,7 @@ export default function ResultPage() {
                     gap: "12px",
                     marginBottom: "24px",
                     justifyContent: "center",
+                    position: "relative",
                 }}
             >
                 <div
@@ -239,19 +266,74 @@ export default function ResultPage() {
                         ⬅ Go to Dashboard
                     </button>
                 </div>
-                ``
 
+                {/* ===== FILTER & SEARCH CONTROLS ===== */}
+                <div style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    gap: "12px",
+                    alignItems: "center",
+                    position: "sticky",
+                    top: "70px",
+                    background: "rgba(255,255,255,0.95)",
+                    padding: "12px",
+                    borderRadius: "8px",
+                    zIndex: 100,
+                    backdropFilter: "blur(10px)",
+                    boxShadow: "0 2px 8px rgba(0,0,0,0.1)"
+                }}>
+                    <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+                        <input
+                            type="text"
+                            placeholder="🔍 Search questions..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            style={{
+                                padding: "8px 12px",
+                                border: "1px solid #ddd",
+                                borderRadius: "6px",
+                                fontSize: "14px",
+                                minWidth: "200px",
+                                outline: "none",
+                            }}
+                        />
+                        <select
+                            value={filterStatus}
+                            onChange={(e) => setFilterStatus(e.target.value)}
+                            style={{
+                                padding: "8px 12px",
+                                border: "1px solid #ddd",
+                                borderRadius: "6px",
+                                fontSize: "14px",
+                                background: "white",
+                                cursor: "pointer",
+                                minWidth: "160px",
+                            }}
+                        >
+                            <option value="all">All Questions ({questionsArr.length})</option>
+                            <option value="correct">✅ Correct ({summary.correct})</option>
+                            <option value="wrong">❌ Wrong ({summary.wrong})</option>
+                            <option value="notAttempted">⭕ Not Attempted ({summary.notAttempted})</option>
+                        </select>
+                    </div>
+                    <div style={{ fontSize: "13px", color: "#666", marginLeft: "auto" }}>
+                        Showing {filteredQuestions.length} of {questionsArr.length} questions
+                    </div>
+                </div>
 
                 <SummaryCard label="Correct" value={summary.correct} color="#4CAF50" />
                 <SummaryCard label="Wrong" value={summary.wrong} color="#F44336" />
                 <SummaryCard label="Not Attempted" value={summary.notAttempted} color="#9E9E9E" />
-                <SummaryCard label="Total Time (sec)" value={summary.totalTime} color="#2196F3" />
+                <SummaryCard
+                    label="Total Time (min)"
+                    value={Math.round((summary.totalTime / 60) * 100) / 100}
+                    color="#2196F3"
+                />
             </div>
-
 
             {/* ===== QUESTIONS LIST - FULL RESPONSIVE ===== */}
             <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-                {questionsArr.map((q, qIndex) => (
+                {filteredQuestions.map((q, qIndex) => (
                     <div
                         key={q._id || qIndex}
                         style={{
@@ -396,6 +478,20 @@ export default function ResultPage() {
                     </div>
                 ))}
             </div>
+
+            {/* ===== EMPTY STATE ===== */}
+            {filteredQuestions.length === 0 && questionsArr.length > 0 && (
+                <div
+                    style={{
+                        textAlign: "center",
+                        padding: "40px",
+                        color: "#666",
+                        fontSize: "16px",
+                    }}
+                >
+                    No questions match your search or filter criteria. Try adjusting your search or filter.
+                </div>
+            )}
         </div>
     );
 }

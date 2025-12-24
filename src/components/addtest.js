@@ -154,7 +154,7 @@ export default function AddTest() {
         const updatedResponse = {
             question_id: ques._id,
             choosen_option_ids: responseObj[currentIndex]?.choosen_option_ids || [],
-            time_duration: (responseObj[currentIndex]?.time_duration || 0) + diff
+            time_duration: diff
         };
 
         setResponseObj(prev => ({
