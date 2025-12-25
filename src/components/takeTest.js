@@ -25,7 +25,15 @@ export default function TakeTest() {
     const [selectedQuestionNumber, setSelectedQuestionNumber] = React.useState(30);
     const [searchText, setSearchText] = React.useState("");
     const [subjectSearchText, setSubjectSearchText] = React.useState("");
+    const [difficulty, setDifficulty] = React.useState("all"); // ✅ Default to "all"
 
+    // Difficulty options
+    const difficultyOptions = [
+        { value: "all", label: "All Difficulties" },
+        { value: "easy", label: "🟢 Easy" },
+        { value: "medium", label: "🟡 Medium" },
+        { value: "hard", label: "🔴 Hard" }
+    ];
 
 
     useEffect(() => {
@@ -97,6 +105,7 @@ export default function TakeTest() {
             q_no: selectedQuestionNumber,
             chap_name: selectedChapterName,
             subject_name: selectedSubjectName,
+            difficulty: difficulty !== "all" ? difficulty : "", // ✅ Fixed: sends "" for "all"
         };
 
 
@@ -105,6 +114,11 @@ export default function TakeTest() {
         navigate(`/addtest?data=${encodeURIComponent(encryptedData)}`);
     };
 
+
+    const handleDifficultyChange = async (event, newValue) => {
+        if (!newValue.value) return;
+        setDifficulty(newValue?.value || "all");
+    };
 
 
     console.log(subjectArr, "subjectArr>>>>>>>>>>>>>>>");
@@ -145,6 +159,18 @@ export default function TakeTest() {
                 sx={{ width: 300 }}
                 renderInput={(params) => (
                     <TextField {...params} label="Select Chapter" />
+                )}
+            />
+
+            <Autocomplete
+                disablePortal
+                options={difficultyOptions}
+                getOptionLabel={(option) => option.label}
+                value={difficultyOptions.find(d => d.value === difficulty) || null}
+                onChange={handleDifficultyChange} // ✅ Now triggers API call
+                sx={{ width: { xs: '100%', sm: 180 } }}
+                renderInput={(params) => (
+                    <TextField {...params} label="Difficulty" size="small" />
                 )}
             />
 

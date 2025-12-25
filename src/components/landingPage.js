@@ -12,10 +12,13 @@ import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
 import CloseIcon from '@mui/icons-material/Close';
+import DeleteIcon from '@mui/icons-material/Delete';
+import Checkbox from '@mui/material/Checkbox';
 import IconButton from '@mui/material/IconButton';
 import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
+import DialogActions from '@mui/material/DialogActions';
 import Chip from '@mui/material/Chip';
 import {
     Table,
@@ -52,6 +55,11 @@ export default function LandingPage() {
     const [subjectSearchText, setSubjectSearchText] = React.useState("");
     const [openScoreModal, setOpenScoreModal] = React.useState(false);
     const [scoreData, setScoreData] = React.useState(null);
+    // New states for delete functionality
+    const [selectedTestIds, setSelectedTestIds] = React.useState([]);
+    // eslint-disable-next-line
+    const [selectAll, setSelectAll] = React.useState(false);
+    const [openDeleteDialog, setOpenDeleteDialog] = React.useState(false);
 
     const rowsPerPage = 10;
 
@@ -110,6 +118,9 @@ export default function LandingPage() {
 
         if (pageMetaObj?.[strPayload]?.[pageNum]) {
             setListingArr(pageMetaObj[strPayload][pageNum]);
+            // Reset selection when new data loads
+            setSelectedTestIds([]);
+            setSelectAll(false);
             return;
         }
 
@@ -132,8 +143,41 @@ export default function LandingPage() {
                     [pageNum]: getData
                 }
             }));
+            // Reset selection when new data loads
+            setSelectedTestIds([]);
+            setSelectAll(false);
         } catch (error) {
             console.error('Search failed:', error);
+        }
+    };
+
+    /* ================= DELETE TESTS ================= */
+    const handleDeleteTests = async () => {
+        try {
+            const userData = JSON.parse(localStorage.getItem("userData") || '{}');
+
+            const payload = {
+                user_id: userData?._id,
+                test_response_ids: selectedTestIds
+            };
+
+            await axios.post(`${commonData.apiBAseUrl}deleteUserTestResponses`, payload);
+
+            // Refresh the current page after deletion
+            await handleSearch(page + 1);
+
+            // Reset selection
+            setSelectedTestIds([]);
+            setSelectAll(false);
+            setOpenDeleteDialog(false);
+            setPageMetaObj({});
+            setListingArr([]);
+
+
+            alert(`${selectedTestIds.length} test(s) deleted successfully`);
+        } catch (error) {
+            console.error('Delete failed:', error);
+            alert('Failed to delete tests');
         }
     };
 
@@ -162,11 +206,32 @@ export default function LandingPage() {
         }
     };
 
+    /* ================= SELECTION HANDLERS ================= */
+    const handleSelectAllChange = (event) => {
+        if (event.target.checked) {
+            setSelectedTestIds(listingArr.map(row => row._id));
+        } else {
+            setSelectedTestIds([]);
+        }
+        setSelectAll(event.target.checked);
+    };
+
+    const handleRowSelect = (rowId) => {
+        setSelectedTestIds(prev => {
+            const newSelected = prev.includes(rowId)
+                ? prev.filter(id => id !== rowId)
+                : [...prev, rowId];
+            setSelectAll(newSelected.length === listingArr.length);
+            return newSelected;
+        });
+    };
+
+    const isSelected = (rowId) => selectedTestIds.includes(rowId);
+
     /* ================= NAVIGATION ================= */
     const handleClickOpen = () => navigate("/taketest");
     const handleAddQuestionsBtn = () => navigate("/addQuestions");
     const handleQuestionsListingNavigation = () => navigate("/questions-listing");
-
 
     const handleResume = (value) => {
         const toEncryptValue = { test_response_id: value._id };
@@ -191,11 +256,43 @@ export default function LandingPage() {
         return `${day} ${month} ${year} ${hours}:${minutes}`;
     };
 
-
     const handleChangePage = async (event, newPage) => {
         setPage(newPage);
         await handleSearch(newPage + 1);
     };
+
+    /* ================= DELETE CONFIRMATION DIALOG ================= */
+    const DeleteConfirmDialog = () => (
+        <Dialog
+            open={openDeleteDialog}
+            onClose={() => setOpenDeleteDialog(false)}
+            maxWidth="sm"
+            fullWidth
+        >
+            <DialogTitle>
+                Delete {selectedTestIds.length} Test{selectedTestIds.length !== 1 ? 's' : ''}?
+            </DialogTitle>
+            <DialogContent>
+                <Typography>
+                    Are you sure you want to delete the selected test(s)? This action cannot be undone.
+                </Typography>
+            </DialogContent>
+            <DialogActions>
+                <Button onClick={() => setOpenDeleteDialog(false)}>
+                    Cancel
+                </Button>
+                <Button
+                    onClick={handleDeleteTests}
+                    variant="contained"
+                    color="error"
+                    startIcon={<DeleteIcon />}
+                    disabled={selectedTestIds.length === 0}
+                >
+                    Delete
+                </Button>
+            </DialogActions>
+        </Dialog>
+    );
 
     /* ================= SCORE MODAL ================= */
     const ScoreModal = () => {
@@ -236,13 +333,13 @@ export default function LandingPage() {
                 </DialogTitle>
 
                 <DialogContent sx={{ p: 2, overflow: 'hidden' }}>
-                    {/* Overall Score Card – slightly smaller */}
+                    {/* Overall Score Card */}
                     <Paper
                         elevation={3}
                         sx={{
                             px: 3,
-                            py: 2,                 // ↓ was 3, reduce height
-                            mb: 2,                 // ↓ less gap below card
+                            py: 2,
+                            mb: 2,
                             textAlign: 'center',
                             bgcolor: '#f9fff9'
                         }}
@@ -251,7 +348,7 @@ export default function LandingPage() {
                             sx={{
                                 fontWeight: 800,
                                 color: 'success.main',
-                                fontSize: { xs: '2.8rem', md: '3.8rem' }, // a bit smaller
+                                fontSize: { xs: '2.8rem', md: '3.8rem' },
                                 lineHeight: 1.1,
                                 mb: 1.5
                             }}
@@ -266,7 +363,6 @@ export default function LandingPage() {
                             <b>{scoreData.tests_taken}</b> Tests Completed
                         </Typography>
 
-                        {/* 47 / 80 in one line */}
                         <Typography
                             variant="subtitle2"
                             sx={{ color: 'black', opacity: 3.20 }}
@@ -279,8 +375,6 @@ export default function LandingPage() {
                             <b>{scoreData.ttl_test_marks?.toLocaleString() || 0}</b>
                         </Typography>
 
-
-                         {/* 47 / 80 in one line */}
                         <Typography
                             variant="subtitle2"
                             sx={{ color: 'black', opacity: 3.20 }}
@@ -292,123 +386,103 @@ export default function LandingPage() {
                             &nbsp;/&nbsp;
                             <b>{scoreData.belowLine?.toLocaleString() || 0}</b>
                         </Typography>
-
-
                     </Paper>
 
                     {/* Score Table */}
                     <Paper sx={{ height: 'calc(100% - 180px)', overflow: 'auto' }}>
                         <TableContainer sx={{ maxHeight: '100%' }}>
                             <Table stickyHeader>
-                                <Table stickyHeader>
-                                    <TableHead sx={{ bgcolor: 'grey.50' }}>
-                                        <TableRow>
-                                            {/* 1) Chapter – no huge minWidth */}
-                                            <TableCell
-                                                sx={{
-                                                    fontWeight: 'bold',
-                                                    fontSize: '1rem',
-                                                    maxWidth: 400
-                                                }}
+                                <TableHead sx={{ bgcolor: 'grey.50' }}>
+                                    <TableRow>
+                                        <TableCell
+                                            sx={{
+                                                fontWeight: 'bold',
+                                                fontSize: '1rem',
+                                                maxWidth: 400
+                                            }}
+                                        >
+                                            {scoreData.type === 'subject' ? '📚 Subject' : '📖 Chapter'}
+                                        </TableCell>
+                                        <TableCell
+                                            sx={{
+                                                fontWeight: 'bold',
+                                                textAlign: 'center',
+                                                width: 130,
+                                                px: 1.5
+                                            }}
+                                        >
+                                            Marks
+                                        </TableCell>
+                                        <TableCell
+                                            sx={{
+                                                fontWeight: 'bold',
+                                                textAlign: 'center',
+                                                width: 130,
+                                                px: 1.5
+                                            }}
+                                        >
+                                            Score
+                                        </TableCell>
+                                        <TableCell
+                                            sx={{
+                                                fontWeight: 'bold',
+                                                textAlign: 'center',
+                                                width: 80,
+                                                px: 1.5
+                                            }}
+                                        >
+                                            Tests
+                                        </TableCell>
+                                    </TableRow>
+                                </TableHead>
+                                <TableBody>
+                                    {scoreData.arr.map((item, index) => {
+                                        const scoreNum = parseFloat(item.score || '0');
+                                        const color =
+                                            scoreNum >= 70 ? 'success' : scoreNum >= 50 ? 'warning' : 'error';
+
+                                        return (
+                                            <TableRow
+                                                key={index}
+                                                hover
+                                                sx={{ '&:hover': { bgcolor: 'grey.50' } }}
                                             >
-                                                {scoreData.type === 'subject' ? '📚 Subject' : '📖 Chapter'}
-                                            </TableCell>
-
-                                            {/* 2) Marks – comes first among numeric columns */}
-                                            <TableCell
-                                                sx={{
-                                                    fontWeight: 'bold',
-                                                    textAlign: 'center',
-                                                    width: 130,
-                                                    px: 1.5
-                                                }}
-                                            >
-                                                Marks
-                                            </TableCell>
-
-                                            {/* 3) Score */}
-                                            <TableCell
-                                                sx={{
-                                                    fontWeight: 'bold',
-                                                    textAlign: 'center',
-                                                    width: 130,
-                                                    px: 1.5
-                                                }}
-                                            >
-                                                Score
-                                            </TableCell>
-
-                                            {/* 4) Tests */}
-                                            <TableCell
-                                                sx={{
-                                                    fontWeight: 'bold',
-                                                    textAlign: 'center',
-                                                    width: 80,
-                                                    px: 1.5
-                                                }}
-                                            >
-                                                Tests
-                                            </TableCell>
-                                        </TableRow>
-                                    </TableHead>
-
-                                    <TableBody>
-                                        {scoreData.arr.map((item, index) => {
-                                            const scoreNum = parseFloat(item.score || '0');
-                                            const color =
-                                                scoreNum >= 70 ? 'success' : scoreNum >= 50 ? 'warning' : 'error';
-
-                                            return (
-                                                <TableRow
-                                                    key={index}
-                                                    hover
-                                                    sx={{ '&:hover': { bgcolor: 'grey.50' } }}
-                                                >
-                                                    {/* Chapter */}
-                                                    <TableCell sx={{ fontWeight: 500 }}>
-                                                        {item.subject_name || item.chap_name}
-                                                    </TableCell>
-
-                                                    {/* Marks – 15 / 20 in one line */}
-                                                    <TableCell align="center" sx={{ px: 1.5 }}>
-                                                        <Typography
-                                                            component="span"
-                                                            sx={{ color: 'success.main', fontWeight: 'bold' }}
-                                                        >
-                                                            {item.ttl_user_achieved_marks?.toLocaleString() || 0}
-                                                        </Typography>
-                                                        <Typography
-                                                            component="span"
-                                                            sx={{ color: 'text.secondary', ml: 0.5 }}
-                                                        >
-                                                            / {item.ttl_test_marks?.toLocaleString() || 0}
-                                                        </Typography>
-                                                    </TableCell>
-
-                                                    {/* Score */}
-                                                    <TableCell align="center" sx={{ px: 1.5 }}>
-                                                        <Chip
-                                                            label={item.score ? `${item.score}%` : '0%'}
-                                                            color={color}
-                                                            variant="filled"
-                                                            size="medium"
-                                                            sx={{ fontWeight: 'bold' }}
-                                                        />
-                                                    </TableCell>
-
-                                                    {/* Tests */}
-                                                    <TableCell
-                                                        align="center"
-                                                        sx={{ fontSize: '1.05rem', fontWeight: 'bold', px: 1.5 }}
+                                                <TableCell sx={{ fontWeight: 500 }}>
+                                                    {item.subject_name || item.chap_name}
+                                                </TableCell>
+                                                <TableCell align="center" sx={{ px: 1.5 }}>
+                                                    <Typography
+                                                        component="span"
+                                                        sx={{ color: 'success.main', fontWeight: 'bold' }}
                                                     >
-                                                        {item.tests_taken}
-                                                    </TableCell>
-                                                </TableRow>
-                                            );
-                                        })}
-                                    </TableBody>
-                                </Table>
-
+                                                        {item.ttl_user_achieved_marks?.toLocaleString() || 0}
+                                                    </Typography>
+                                                    <Typography
+                                                        component="span"
+                                                        sx={{ color: 'text.secondary', ml: 0.5 }}
+                                                    >
+                                                        / {item.ttl_test_marks?.toLocaleString() || 0}
+                                                    </Typography>
+                                                </TableCell>
+                                                <TableCell align="center" sx={{ px: 1.5 }}>
+                                                    <Chip
+                                                        label={item.score ? `${item.score}%` : '0%'}
+                                                        color={color}
+                                                        variant="filled"
+                                                        size="medium"
+                                                        sx={{ fontWeight: 'bold' }}
+                                                    />
+                                                </TableCell>
+                                                <TableCell
+                                                    align="center"
+                                                    sx={{ fontSize: '1.05rem', fontWeight: 'bold', px: 1.5 }}
+                                                >
+                                                    {item.tests_taken}
+                                                </TableCell>
+                                            </TableRow>
+                                        );
+                                    })}
+                                </TableBody>
                             </Table>
                         </TableContainer>
                     </Paper>
@@ -416,8 +490,6 @@ export default function LandingPage() {
             </Dialog>
         );
     };
-
-
 
     return (
         <Box sx={{ p: { xs: 2, sm: 3, md: 4 }, maxWidth: '100%', mx: 'auto' }}>
@@ -525,6 +597,7 @@ export default function LandingPage() {
             </Box>
 
             <ScoreModal />
+            <DeleteConfirmDialog />
 
             {/* ===== PAGINATION & TABLE ===== */}
             <Box sx={{ mb: 2 }}>
@@ -540,21 +613,58 @@ export default function LandingPage() {
                 />
             </Box>
 
+            {/* ===== BULK DELETE BUTTON (shows when items selected) ===== */}
+            {selectedTestIds.length > 0 && (
+                <Paper sx={{
+                    mt: 2,
+                    p: 2,
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    bgcolor: 'error.main',
+                    color: 'white'
+                }}>
+                    <Typography>
+                        {selectedTestIds.length} test{selectedTestIds.length !== 1 ? 's' : ''} selected
+                    </Typography>
+                    <Button
+                        variant="contained"
+                        color="error"
+                        startIcon={<DeleteIcon />}
+                        onClick={() => setOpenDeleteDialog(true)}
+                        sx={{ color: 'white' }}
+                    >
+                        Delete Selected
+                    </Button>
+                </Paper>
+            )}
             {/* ===== LISTING TABLE ===== */}
             <TableContainer component={Paper} sx={{ borderRadius: 2, overflow: 'hidden' }}>
                 <Table stickyHeader>
                     <TableHead sx={{ bgcolor: 'primary.main' }}>
                         <TableRow>
-                            <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Test Name</TableCell>
-                            <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>Created</TableCell>
-                            <TableCell sx={{ color: 'white', fontWeight: 'bold', textAlign: 'center' }}>Score</TableCell>
-                            <TableCell sx={{ color: 'white', fontWeight: 'bold', textAlign: 'center' }}>Total Marks</TableCell>
-                            <TableCell sx={{ color: 'white', fontWeight: 'bold', textAlign: 'center' }}>Achieved</TableCell>
-                            <TableCell sx={{ color: 'white', fontWeight: 'bold', textAlign: 'center' }}>Questions</TableCell>
-                            <TableCell sx={{ color: 'white', fontWeight: 'bold', textAlign: 'center' }}>✓ Correct</TableCell>
-                            <TableCell sx={{ color: 'white', fontWeight: 'bold', textAlign: 'center' }}>✗ Wrong</TableCell>
-                            <TableCell sx={{ color: 'white', fontWeight: 'bold', textAlign: 'center' }}>— Not Attempted</TableCell>
-                            <TableCell sx={{ color: 'white', fontWeight: 'bold', textAlign: 'center' }}>Action</TableCell>
+                            <TableCell sx={{ color: 'rgba(1, 28, 28, 1)', fontWeight: 'bold' }}>Test Name</TableCell>
+                            <TableCell sx={{ color: 'rgba(1, 28, 28, 1)', fontWeight: 'bold' }}>Created</TableCell>
+                            <TableCell sx={{ color: 'rgba(1, 28, 28, 1)', fontWeight: 'bold', textAlign: 'center' }}>Score</TableCell>
+                            <TableCell sx={{ color: 'rgba(1, 28, 28, 1)', fontWeight: 'bold', textAlign: 'center' }}>Total Marks</TableCell>
+                            <TableCell sx={{ color: 'rgba(1, 28, 28, 1)', fontWeight: 'bold', textAlign: 'center' }}>Achieved</TableCell>
+                            <TableCell sx={{ color: 'rgba(1, 28, 28, 1)', fontWeight: 'bold', textAlign: 'center' }}>Questions</TableCell>
+                            <TableCell sx={{ color: 'rgba(1, 28, 28, 1)', fontWeight: 'bold', textAlign: 'center' }}>✓ Correct</TableCell>
+                            <TableCell sx={{ color: 'rgba(1, 28, 28, 1)', fontWeight: 'bold', textAlign: 'center' }}>✗ Wrong</TableCell>
+                            <TableCell sx={{ color: 'rgba(1, 28, 28, 1)', fontWeight: 'bold', textAlign: 'center' }}>-- Not Attempted</TableCell>
+                            {/* ✅ SELECT ALL CHECKBOX ADDED */}
+                            <TableCell align="center" sx={{ color: 'rgba(1, 28, 28, 1)', fontWeight: 'bold' }}>
+                                <Checkbox
+                                    indeterminate={selectedTestIds.length > 0 && selectedTestIds.length < listingArr.length}
+                                    checked={selectAll && listingArr.length > 0}
+                                    onChange={handleSelectAllChange}
+                                    sx={{
+                                        color: 'rgba(1, 28, 28, 1)',
+                                        '&.Mui-checked': { color: 'rgba(1, 28, 28, 1)' },
+                                        p: 0.5
+                                    }}
+                                />
+                            </TableCell>
                         </TableRow>
                     </TableHead>
                     <TableBody>
@@ -580,21 +690,29 @@ export default function LandingPage() {
                                     {row.notAttempted_ques_count}
                                 </TableCell>
                                 <TableCell align="center">
-                                    {row.submission_sts === 1 && (
-                                        <Button size="small" variant="contained" onClick={() => handleResume(row)}>
-                                            Resume
-                                        </Button>
-                                    )}
-                                    {row.submission_sts === 2 && (
-                                        <Button
+                                    <Box sx={{ display: 'flex', gap: 0.5, alignItems: 'center', justifyContent: 'center' }}>
+                                        {row.submission_sts === 1 && (
+                                            <Button size="small" variant="contained" onClick={() => handleResume(row)}>
+                                                Resume
+                                            </Button>
+                                        )}
+                                        {row.submission_sts === 2 && (
+                                            <Button
+                                                size="small"
+                                                variant="outlined"
+                                                color="success"
+                                                onClick={() => navigate(`/result/${row._id}`)}
+                                            >
+                                                Result
+                                            </Button>
+                                        )}
+                                        <Checkbox
+                                            checked={isSelected(row._id)}
+                                            onChange={() => handleRowSelect(row._id)}
                                             size="small"
-                                            variant="outlined"
-                                            color="success"
-                                            onClick={() => navigate(`/result/${row._id}`)}
-                                        >
-                                            Result
-                                        </Button>
-                                    )}
+                                            sx={{ p: 0.25 }}
+                                        />
+                                    </Box>
                                 </TableCell>
                             </TableRow>
                         ))}
@@ -610,6 +728,8 @@ export default function LandingPage() {
                     </TableBody>
                 </Table>
             </TableContainer>
+
+
         </Box>
     );
 }

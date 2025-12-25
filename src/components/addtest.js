@@ -50,6 +50,7 @@ export default function AddTest() {
             subject_name,
             chapter_id: chapterId,
             q_no: questionNo,
+            difficulty,
             // test_response_id
         } = testData;
 
@@ -66,7 +67,8 @@ export default function AddTest() {
                     chapter_id: chapterId,
                     ques_count: Number(questionNo) || 30,
                     chap_name,
-                    subject_name
+                    subject_name,
+                    difficulty
                 };
 
                 const res = await axios.post(

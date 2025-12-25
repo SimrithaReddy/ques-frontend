@@ -4,6 +4,7 @@ import { commonData } from "../utils/commonData";
 import { Autocomplete, TextField, Button } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
 import useMediaQuery from '@mui/material/useMediaQuery';
+import { useNavigate } from 'react-router-dom';
 
 const SummaryCard = ({ label, value, color }) => (
     <div
@@ -120,6 +121,7 @@ function EditableExplanation({ q, onSave }) {
 }
 
 export default function QuestionsListingPage() {
+    const navigate = useNavigate();
     const isMobile = useMediaQuery('(max-width:600px)');
 
     // State management
@@ -356,6 +358,31 @@ export default function QuestionsListingPage() {
                     Search
                 </Button>
             </div>
+            <div
+                style={{
+                    position: "fixed",
+                    top: "16px",
+                    left: "16px",
+                    zIndex: 1000,
+                }}
+            >
+                <button
+                    onClick={() => navigate("/dashboard")}
+                    style={{
+                        backgroundColor: "#4c70afff",
+                        color: "#fff",
+                        padding: "6px 10px",
+                        fontSize: "13px",
+                        border: "none",
+                        borderRadius: "6px",
+                        cursor: "pointer",
+                        fontWeight: 500,
+                        boxShadow: "0 2px 6px rgba(0,0,0,0.2)"
+                    }}
+                >
+                    ⬅ Go to Dashboard
+                </button>
+            </div>
 
             {/* Summary */}
             <div style={{
@@ -450,7 +477,7 @@ export default function QuestionsListingPage() {
                                         color: "white",
                                         backgroundColor:
                                             q.difficulty?.toLowerCase() === 'easy' ? '#4CAF50' :
-                                            q.difficulty?.toLowerCase() === 'medium' ? '#FF9800' : '#F44336'
+                                                q.difficulty?.toLowerCase() === 'medium' ? '#FF9800' : '#F44336'
                                     }}>
                                         {q.difficulty || 'N/A'}
                                     </div>
@@ -527,67 +554,78 @@ export default function QuestionsListingPage() {
             </div>
 
             {/* Sticky Pagination - SAME AS BEFORE */}
-            <div style={{
-                position: "fixed",
-                bottom: "0",
-                left: 0,
-                right: 0,
-                background: "rgba(255,255,255,0.98)",
-                backdropFilter: "blur(20px)",
-                borderTop: "1px solid #e0e0e0",
-                zIndex: 1000,
-                padding: "16px 20px",
-                boxShadow: "0 -4px 20px rgba(0,0,0,0.15)",
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-                gap: "16px",
-                flexWrap: "wrap"
-            }}>
+            {/* PAGINATION - DASHBOARD STYLE */}
+            <div
+                style={{
+                    position: "fixed",
+                    zIndex: 1000,
+                    bottom: "16px",          // little gap from bottom
+                    right: "16px",            // stick to left
+                    left: "auto",           // don't stretch full width
+                    background: "rgba(255,255,255,0.98)",
+                    backdropFilter: "blur(20px)",
+                    borderRadius: "800px",   // pill container
+                    border: "1px solid #e0e0e0",
+                    padding: "2px 5px",
+                    boxShadow: "0 4px 16px rgba(15,23,42,0.16)",
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    gap: "10px",
+                    flexWrap: "nowrap"
+                }}
+            >
                 {totalCount > QUESTIONS_PER_PAGE && (
                     <>
                         <button
                             onClick={() => handlePageChange(currentPage - 1)}
                             disabled={currentPage === 1}
                             style={{
-                                padding: "12px 20px",
-                                border: "1px solid #ddd",
-                                background: currentPage === 1 ? "#f5f5f5" : "white",
-                                borderRadius: "8px",
+                                padding: "10px 22px",
+                                borderRadius: "999px",
+                                border: "1px solid #d0d7de",
+                                background: currentPage === 1 ? "#f6f8fa" : "#ffffff",
+                                color: currentPage === 1 ? "#8c959f" : "#24292f",
                                 cursor: currentPage === 1 ? "not-allowed" : "pointer",
-                                opacity: currentPage === 1 ? 0.5 : 1,
-                                fontWeight: "500",
-                                fontSize: "14px",
-                                minWidth: "100px",
-                                transition: "all 0.2s ease"
+                                fontWeight: 500,
+                                fontSize: "9px",
+                                minWidth: "8px",
+                                boxShadow: "0 2px 6px rgba(15,23,42,0.08)",
+                                transition: "all 0.18s ease",
                             }}
                             onMouseOver={(e) => {
                                 if (currentPage !== 1) {
-                                    e.target.style.background = "#f0f0f0";
+                                    e.target.style.background = "#f3f4f6";
                                     e.target.style.transform = "translateY(-1px)";
+                                    e.target.style.boxShadow = "0 4px 12px rgba(15,23,42,0.12)";
                                 }
                             }}
                             onMouseOut={(e) => {
                                 if (currentPage !== 1) {
-                                    e.target.style.background = "white";
+                                    e.target.style.background = "#ffffff";
                                     e.target.style.transform = "translateY(0)";
+                                    e.target.style.boxShadow = "0 2px 6px rgba(15,23,42,0.08)";
                                 }
                             }}
                         >
                             Previous
                         </button>
 
-                        <div style={{
-                            padding: "12px 24px",
-                            fontWeight: "bold",
-                            fontSize: "16px",
-                            color: "#333",
-                            background: "#f8f9fa",
-                            borderRadius: "8px",
-                            border: "1px solid #e0e0e0",
-                            minWidth: "120px",
-                            textAlign: "center"
-                        }}>
+                        <div
+                            style={{
+                                padding: "10px 26px",
+                                borderRadius: "999px",
+                                border: "1px solid #e5e7eb",
+                                background: "#f9fafb",
+                                color: "#111827",
+                                backgroundColor: "#4c70afff",
+                                fontWeight: 600,
+                                fontSize: "11px",
+                                minWidth: "10px",
+                                textAlign: "center",
+                                boxShadow: "0 1px 4px rgba(15,23,42,0.06)",
+                            }}
+                        >
                             Page {currentPage} of {totalPages}
                         </div>
 
@@ -595,27 +633,30 @@ export default function QuestionsListingPage() {
                             onClick={() => handlePageChange(currentPage + 1)}
                             disabled={currentPage >= totalPages}
                             style={{
-                                padding: "12px 20px",
-                                border: "1px solid #ddd",
-                                background: currentPage >= totalPages ? "#f5f5f5" : "white",
-                                borderRadius: "8px",
+                                padding: "10px 22px",
+                                borderRadius: "999px",
+                                border: "1px solid #d0d7de",
+                                background: currentPage >= totalPages ? "#f6f8fa" : "#ffffff",
+                                color: currentPage >= totalPages ? "#8c959f" : "#24292f",
                                 cursor: currentPage >= totalPages ? "not-allowed" : "pointer",
-                                opacity: currentPage >= totalPages ? 0.5 : 1,
-                                fontWeight: "500",
-                                fontSize: "14px",
-                                minWidth: "100px",
-                                transition: "all 0.2s ease"
+                                fontWeight: 500,
+                                fontSize: "9px",
+                                minWidth: "8px",
+                                boxShadow: "0 2px 6px rgba(15,23,42,0.08)",
+                                transition: "all 0.18s ease",
                             }}
                             onMouseOver={(e) => {
                                 if (currentPage < totalPages) {
-                                    e.target.style.background = "#f0f0f0";
+                                    e.target.style.background = "#f3f4f6";
                                     e.target.style.transform = "translateY(-1px)";
+                                    e.target.style.boxShadow = "0 4px 12px rgba(15,23,42,0.12)";
                                 }
                             }}
                             onMouseOut={(e) => {
                                 if (currentPage < totalPages) {
-                                    e.target.style.background = "white";
+                                    e.target.style.background = "#ffffff";
                                     e.target.style.transform = "translateY(0)";
+                                    e.target.style.boxShadow = "0 2px 6px rgba(15,23,42,0.08)";
                                 }
                             }}
                         >
@@ -624,6 +665,7 @@ export default function QuestionsListingPage() {
                     </>
                 )}
             </div>
+
         </div>
     );
 }
