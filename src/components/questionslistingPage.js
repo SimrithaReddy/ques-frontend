@@ -231,7 +231,8 @@ export default function QuestionsListingPage() {
     useEffect(() => {
         const fetchSubjects = async () => {
             try {
-                const res = await axios.post(`${commonData.apiBAseUrl}getSubjects`, {});
+                const userData = JSON.parse(localStorage.getItem("userData"));
+                const res = await axios.post(`${commonData.apiBAseUrl}getSubjects`, { user_id: userData?._id });
                 if (res?.data?.data?.length) {
                     setSubjectArr(res.data.data);
                 }
@@ -254,9 +255,10 @@ export default function QuestionsListingPage() {
         setDifficulty("all"); // Reset difficulty
 
         try {
+            const userData = JSON.parse(localStorage.getItem("userData"));
             const res = await axios.post(
                 `${commonData.apiBAseUrl}getChapterSubject?subject_id=${value._id}`,
-                {}
+                { user_id: userData?._id }
             );
             if (res?.data?.data?.length) {
                 setChapterArr(res.data.data);

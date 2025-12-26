@@ -2,15 +2,15 @@ import * as React from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import MuiCard from '@mui/material/Card';
-import Checkbox from '@mui/material/Checkbox';
+// import Checkbox from '@mui/material/Checkbox';
 import FormLabel from '@mui/material/FormLabel';
 import FormControl from '@mui/material/FormControl';
-import FormControlLabel from '@mui/material/FormControlLabel';
+// import FormControlLabel from '@mui/material/FormControlLabel';
 import Link from '@mui/material/Link';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { styled } from '@mui/material/styles';
-import ForgotPassword from './ForgotPassword';
+// import ForgotPassword from './ForgotPassword';
 import { SitemarkIcon } from './CustomIcons';
 import axios from 'axios';
 import { commonData } from '../utils/commonData';
@@ -44,15 +44,13 @@ export default function SignInCard() {
   const [passwordError, setPasswordError] = React.useState(false);
   const [userData, setUserData] = React.useState({});
   const [passwordErrorMessage, setPasswordErrorMessage] = React.useState('');
-  const [open, setOpen] = React.useState(false);
+  // const [open, setOpen] = React.useState(false);
 
-  const handleClickOpen = () => {
-    setOpen(true);
-  };
 
-  const handleClose = () => {
-    setOpen(false);
-  };
+
+  // const handleClose = () => {
+  //   setOpen(false);
+  // };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -156,7 +154,7 @@ export default function SignInCard() {
         <FormControl>
           <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
             <FormLabel htmlFor="password">Password</FormLabel>
-            <Link
+            {/* <Link
               component="button"
               type="button"
               onClick={handleClickOpen}
@@ -164,7 +162,7 @@ export default function SignInCard() {
               sx={{ alignSelf: 'baseline' }}
             >
               Forgot your password?
-            </Link>
+            </Link> */}
           </Box>
           <TextField
             error={passwordError}
@@ -181,11 +179,11 @@ export default function SignInCard() {
             color={passwordError ? 'error' : 'primary'}
           />
         </FormControl>
-        <FormControlLabel
+        {/* <FormControlLabel
           control={<Checkbox value="remember" color="primary" />}
           label="Remember me"
-        />
-        <ForgotPassword open={open} handleClose={handleClose} />
+        /> */}
+        {/* <ForgotPassword open={open} handleClose={handleClose} /> */}
         <Button type="submit" fullWidth variant="contained" onClick={validateInputs}>
           Sign in
         </Button>
@@ -193,9 +191,10 @@ export default function SignInCard() {
           Don&apos;t have an account?{' '}
           <span>
             <Link
-              href="/material-ui/getting-started/templates/sign-in/"
+              component="button"
               variant="body2"
               sx={{ alignSelf: 'center' }}
+              onClick={() => navigate('/sign-up/')}
             >
               Sign up
             </Link>

@@ -75,7 +75,10 @@ export default function AddQuestions() {
     useEffect(() => {
         const fetchSubjects = async () => {
             try {
-                const res = await axios.post(`${commonData.apiBAseUrl}getSubjects`, {});
+                const userData = JSON.parse(localStorage.getItem("userData"));
+                const res = await axios.post(`${commonData.apiBAseUrl}getSubjects`, {
+                    user_id: userData._id
+                });
                 if (res?.data?.data?.length) {
                     setSubjectArr(res.data.data);
                 }
@@ -101,11 +104,13 @@ export default function AddQuestions() {
         setSelectedSubjectName(value.name);
         setSelectedChapterName("");
         setSelectedChapterId("");
+        setChapterArr([]);
 
         try {
+            const userData = JSON.parse(localStorage.getItem("userData"));
             const res = await axios.post(
                 `${commonData.apiBAseUrl}getChapterSubject?subject_id=${value._id}`,
-                {}
+                { user_id: userData?._id }
             );
             if (res?.data?.data?.length) {
                 setChapterArr(res.data.data);
@@ -612,7 +617,7 @@ export default function AddQuestions() {
                         fullWidth
                         size="small"
                     >
-                            
+
                         <MenuItem value="ai">Generate by AI</MenuItem>
                         <MenuItem value="text">Plain Text</MenuItem>
                         {/* <MenuItem value="html">HTML Content</MenuItem> */}

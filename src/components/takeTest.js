@@ -39,7 +39,8 @@ export default function TakeTest() {
     useEffect(() => {
         const fetchSubjects = async () => {
             try {
-                const res = await axios.post(`${commonData.apiBAseUrl}getSubjects`, {});
+                const userData = JSON.parse(localStorage.getItem("userData"));
+                const res = await axios.post(`${commonData.apiBAseUrl}getSubjects`, { user_id: userData?._id });
                 const dataRes = res?.data || [];
 
                 if (dataRes?.data?.length) {
@@ -63,9 +64,14 @@ export default function TakeTest() {
         setSelectedSubjectName(subjectName);
         setSelectedChapterName("");
         setSelectedChapterId("");
+        setChapterArr([]);
 
         try {
-            const res = await axios.post(`${commonData.apiBAseUrl}getChapterSubject?subject_id=${subjectId}`, {});
+            const userData = JSON.parse(localStorage.getItem("userData"));
+            const res = await axios.post(
+                `${commonData.apiBAseUrl}getChapterSubject?subject_id=${value._id}`,
+                { user_id: userData?._id }
+            );
             const dataRes = res?.data || [];
 
             if (dataRes?.data?.length) {

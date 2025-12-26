@@ -8,6 +8,8 @@ import AddTest from "../components/addtest";
 import ResultPage from "../components/resultPage";
 import AddQuestions from "../components/addQuestions";
 import QuestionsListingPage from "../components/questionslistingPage";
+import SignUpSide from "../SignUpSide";
+import CheckScores from "../components/checkScores";
 
 function App() {
     return (
@@ -15,7 +17,9 @@ function App() {
             <HashRouter>
                 <Routes>
                     <Route path='/' element={<SignInSide />} />
+                    <Route path='/sign-up' element={<SignUpSide />} />
                     <Route element={<Layout />}>
+                        <Route path='/check-scores' element={<CheckScores />} />
                         <Route path='/testlitings' element={<LandingPage />} />
                         <Route path='/taketest' element={<TakeTest />} />
                         <Route path='/addtest' element={<AddTest />} />
