@@ -841,7 +841,7 @@ export default function LandingPage() {
                                                     {row.submission_sts === 2 && (
                                                         <Button
                                                             size="small"
-                                                            variant="outlined"
+                                                            variant="contained"
                                                             color="success"
                                                             onClick={() => navigate(`/result/${row._id}`)}
                                                             sx={{
