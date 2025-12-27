@@ -132,7 +132,7 @@ export default function ResultPage() {
     const [searchTerm, setSearchTerm] = useState("");
     const [filterStatus, setFilterStatus] = useState("all"); // all, correct, wrong, notAttempted
 
-    console.log(testId, "testId>>>>>>>>>>>");
+    // console.log(testId, "testId>>>>>>>>>>>");
 
     /* ================= FETCH RESULT ================= */
     useEffect(() => {
