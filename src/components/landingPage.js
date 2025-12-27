@@ -11,6 +11,7 @@ import SearchIcon from '@mui/icons-material/Search';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
+import AssessmentIcon from '@mui/icons-material/Assessment';
 import DeleteIcon from '@mui/icons-material/Delete';
 import Checkbox from '@mui/material/Checkbox';
 import Dialog from '@mui/material/Dialog';
@@ -29,7 +30,7 @@ import {
     Box,
     Typography,
     useTheme,
-    useMediaQuery
+    useMediaQuery,
 } from "@mui/material";
 
 export default function LandingPage() {
@@ -41,7 +42,9 @@ export default function LandingPage() {
     const [chapterArr, setChapterArr] = React.useState([]);
     const [listingArr, setListingArr] = React.useState([]);
     const [selectedSubjectId, setSelectedSubjectId] = React.useState("");
+    // eslint-disable-next-line
     const [selectedSubjectName, setSelectedSubjectName] = React.useState("");
+    // eslint-disable-next-line
     const [selectedChapterName, setSelectedChapterName] = React.useState("");
     const [selectedChapterId, setSelectedChapterId] = React.useState("");
     const [ttlCount, setTtlCount] = React.useState(0);
@@ -192,7 +195,7 @@ export default function LandingPage() {
         setSelectAll(event.target.checked);
     };
 
-  
+
 
     const handleRowSelect = (rowId) => {
         setSelectedTestIds(prev => {
@@ -272,118 +275,236 @@ export default function LandingPage() {
         </Dialog>
     );
 
- 
+
 
 
     return (
         <Box sx={{ p: { xs: 2, sm: 3, md: 4 }, maxWidth: '100%', mx: 'auto' }}>
             {/* ===== FILTER SECTION ===== */}
-            <Box sx={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                gap: 2,
-                mb: 4,
-                alignItems: { xs: 'flex-start', md: 'center' }
-            }}>
-                <Autocomplete
-                    disablePortal
-                    options={subjectArr}
-                    inputValue={subjectSearchText}
-                    onInputChange={(e, value) => setSubjectSearchText(value)}
-                    getOptionLabel={(option) => option.name}
-                    onChange={handleSubjectChange}
-                    sx={{ width: { xs: '100%', sm: 250 } }}
-                    renderInput={(params) => <TextField {...params} label="Select Subject" />}
-                />
-                <Autocomplete
-                    disablePortal
-                    options={chapterArr}
-                    getOptionLabel={(option) => option?.chap_name || ""}
-                    inputValue={searchText}
-                    onInputChange={(e, value) => setSearchText(value)}
-                    onChange={handleChapterChange}
-                    sx={{ width: { xs: '100%', sm: 250 } }}
-                    renderInput={(params) => <TextField {...params} label="Select Chapter" />}
-                />
-                <Button
-                    variant="contained"
-                    startIcon={<SearchIcon />}
-                    onClick={() => handleSearch(1)}
-                    size={isMobile ? 'medium' : 'large'}
+            <Box
+                sx={{
+                    mb: 4,
+                    p: 2,
+                    borderRadius: 2,
+                    bgcolor: 'background.paper',
+                    boxShadow: 2,
+                }}
+            >
+                {/* Top row: title + primary actions */}
+                <Box
+                    sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        flexWrap: 'wrap',
+                        gap: 1.5,
+                        mb: 2,
+                    }}
                 >
-                    Search
-                </Button>
-                <Button
-                    variant="contained"
-                    color="success"
-                    startIcon={<PlayArrowIcon />}
-                    onClick={handleClickOpen}
-                    size={isMobile ? 'medium' : 'large'}
+                    <Typography variant="h6" sx={{ fontWeight: 600 }}>
+                        Filters
+                    </Typography>
+
+                    <Box
+                        sx={{
+                            display: 'flex',
+                            flexWrap: 'wrap',
+                            gap: 1,
+                            justifyContent: { xs: 'flex-start', md: 'flex-end' },
+                        }}
+                    >
+                        <Button
+                            variant="contained"
+                            color="success"
+                            startIcon={<PlayArrowIcon />}
+                            onClick={handleClickOpen}
+                            size={isMobile ? 'small' : 'medium'}
+                        >
+                            Take Test
+                        </Button>
+                        <Button
+                            variant="outlined"
+                            color="info"
+                            startIcon={< AssessmentIcon />}
+                            onClick={() => navigate("/check-scores")}
+                            size={isMobile ? 'small' : 'medium'}
+                        >
+                            Scores
+                        </Button>
+
+                        <Button
+                            variant="outlined"
+                            color="primary"  // ← color diff
+                            startIcon={<MenuBookIcon />}  // ← icon diff
+                            onClick={handleQuestionsListingNavigation}
+                            size={isMobile ? 'small' : 'medium'}
+                        >
+                            Questions
+                        </Button>
+
+                        <Button
+                            variant="outlined"
+                            color="secondary"
+                            startIcon={<AddCircleOutlineIcon />}
+                            onClick={handleAddQuestionsBtn}
+                            size={isMobile ? 'small' : 'medium'}
+                        >
+                            Add Q's
+                        </Button>
+                    </Box>
+                </Box>
+
+                {/* Bottom row: actual filters */}
+                <Box
+                    sx={{
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        gap: 2,
+                    }}
                 >
-                    Take Test
-                </Button>
-                <Button
-                    variant="contained"
-                    color="secondary"
-                    startIcon={<AddCircleOutlineIcon />}
-                    onClick={handleAddQuestionsBtn}
-                    size={isMobile ? 'medium' : 'large'}
-                >
-                    Add Questions
-                </Button>
-                <Button
-                    variant="contained"
-                    color="info"
-                    startIcon={<MenuBookIcon />}
-                    onClick={() => navigate("/check-scores")}
-                    size={isMobile ? 'medium' : 'large'}
-                >
-                    📊 Check Score
-                </Button>
-                <Button
-                    variant="contained"
-                    color="info"
-                    startIcon={<MenuBookIcon />}
-                    onClick={handleQuestionsListingNavigation}
-                    size={isMobile ? 'medium' : 'large'}
-                >
-                    📊 Questions Listing
-                </Button>
+                    {/* LEFT SIDE: Subject & Chapter */}
+                    <Box
+                        sx={{
+                            display: 'flex',
+                            flexGrow: 1,
+                            gap: 2,
+                            minWidth: '300px',
+                        }}
+                    >
+                        <Autocomplete
+                            disablePortal
+                            options={subjectArr}
+                            inputValue={subjectSearchText}
+                            onInputChange={(e, value) => setSubjectSearchText(value)}
+                            getOptionLabel={(option) => option.name}
+                            onChange={handleSubjectChange}
+                            sx={{ minWidth: 180, flexGrow: 1 }}
+                            renderInput={(params) => (
+                                <TextField {...params} label="Subject" size="small" fullWidth />
+                            )}
+                        />
+
+                        <Autocomplete
+                            disablePortal
+                            options={chapterArr}
+                            getOptionLabel={(option) => option?.chap_name || ""}
+                            inputValue={searchText}
+                            onInputChange={(e, value) => setSearchText(value)}
+                            onChange={handleChapterChange}
+                            sx={{ minWidth: 180, flexGrow: 1 }}
+                            renderInput={(params) => (
+                                <TextField {...params} label="Chapter" size="small" fullWidth />
+                            )}
+                        />
+                    </Box>
+
+                    {/* RIGHT SIDE: Search & Clear */}
+                    <Box
+                        sx={{
+                            display: 'flex',
+                            gap: 1,
+                            justifyContent: 'flex-end',
+                            minWidth: '200px',
+                        }}
+                    >
+                        <Button
+                            variant="contained"
+                            color="primary"
+                            startIcon={<SearchIcon />}
+                            onClick={() => {
+                                setPage(0);
+                                handleSearch(1);
+                            }}
+                            size={isMobile ? 'small' : 'medium'}
+                        >
+                            Search
+                        </Button>
+
+                        <Button
+                            variant="text"
+                            color="inherit"
+                            onClick={() => {
+                                setSelectedSubjectId("");
+                                setSelectedSubjectName("");
+                                setSelectedChapterId("");
+                                setSelectedChapterName("");
+                                setSubjectSearchText("");
+                                setSearchText("");
+                                setListingArr([]);
+                                setTtlCount(0);
+                                setAdditionalData({});
+                                setPageMetaObj({});
+                                setPage(0);
+                            }}
+                            size={isMobile ? 'small' : 'medium'}
+                        >
+                            Clear
+                        </Button>
+                    </Box>
+                </Box>
+
+
             </Box>
 
-            {/* ===== STATS SECTION ===== */}
-            <Box sx={{ mb: 3 }}>
-                <Box sx={{
-                    display: 'grid',
-                    gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' },
-                    gap: 2,
-                    mb: 2
-                }}>
-                    <Paper sx={{ p: 2, textAlign: 'center' }}>
-                        <Typography variant="h6" color="text.secondary">Subject</Typography>
-                        <Typography variant="h5" fontWeight="bold">{selectedSubjectName}</Typography>
-                    </Paper>
-                    <Paper sx={{ p: 2, textAlign: 'center' }}>
-                        <Typography variant="h6" color="text.secondary">Chapter</Typography>
-                        <Typography variant="h5" fontWeight="bold">{selectedChapterName}</Typography>
-                    </Paper>
-                    <Paper sx={{ p: 2, textAlign: 'center' }}>
-                        <Typography variant="h6" color="text.secondary">Tests Taken</Typography>
-                        <Typography variant="h5" fontWeight="bold">{ttlCount}</Typography>
-                    </Paper>
-                    <Paper sx={{ p: 2, textAlign: 'center' }}>
-                        <Typography variant="h6" color="text.secondary">Overall Score</Typography>
-                        <Typography variant="h5" color="primary" fontWeight="bold">
-                            {additionalData?.score || 0}%
-                        </Typography>
-                    </Paper>
+
+            {/* ===== STATS SECTION (Centered Minimal) ===== */}
+            {listingArr?.length > 0 && (
+                <Box sx={{ mb: 2, display: 'flex', justifyContent: 'center' }}>
+                    <Box
+                        sx={{
+                            display: 'flex',
+                            gap: 2,
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                            flexWrap: 'wrap',
+                        }}
+                    >
+                        {/* Tests Taken */}
+                        <Box
+                            sx={{
+                                px: 2,
+                                py: 1,
+                                borderRadius: 1,
+                                border: '1px solid',
+                                borderColor: 'grey.300',
+                                textAlign: 'center',
+                                width: 'fit-content',       // <-- no stretching
+                            }}
+                        >
+                            <Typography sx={{ fontSize: '0.7rem', color: 'text.secondary' }}>Tests Taken</Typography>
+                            <Typography sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'primary.main' }}>
+                                {ttlCount}
+                            </Typography>
+                        </Box>
+
+                        {/* Overall Score */}
+                        <Box
+                            sx={{
+                                px: 2,
+                                py: 1,
+                                borderRadius: 1,
+                                border: '1px solid',
+                                borderColor: 'primary.main',
+                                textAlign: 'center',
+                                width: 'fit-content',       // <-- no stretching
+                                bgcolor: 'primary.light',
+                            }}
+                        >
+                            <Typography sx={{ fontSize: '0.7rem', color: 'primary.dark' }}>Overall Score</Typography>
+                            <Typography sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'primary.dark' }}>
+                                {additionalData?.score || 0}%
+                            </Typography>
+                        </Box>
+                    </Box>
                 </Box>
-            </Box>
+            )}
 
             <DeleteConfirmDialog />
 
             {/* ===== PAGINATION & TABLE ===== */}
-            <Box sx={{ mb: 2 }}>
+            {listingArr?.length > 0 && <Box sx={{ mb: 2 }}>
                 <TablePagination
                     component="div"
                     count={ttlCount}
@@ -394,123 +515,158 @@ export default function LandingPage() {
                     showFirstButton
                     showLastButton
                 />
-            </Box>
+            </Box>}
 
             {/* ===== BULK DELETE BUTTON (shows when items selected) ===== */}
             {selectedTestIds.length > 0 && (
-                <Paper sx={{
-                    mt: 2,
-                    p: 2,
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    bgcolor: 'error.main',
-                    color: 'white'
-                }}>
-                    <Typography>
+                <Paper
+                    elevation={2}
+                    sx={{
+                        mt: 2,
+                        px: 2,
+                        py: 1,
+                        display: 'flex',
+                        justifyContent: 'flex-end', // 👉 moves it to the right side
+                        alignItems: 'center',
+                        width: 'fit-content',       // 👉 doesn't occupy the entire middle
+                        ml: 'auto',                 // 👉 aligns right
+                        bgcolor: 'error.light',
+                        border: '1px solid',
+                        borderColor: 'error.main',
+                        color: 'black',
+                        borderRadius: 1.5
+                    }}
+                >
+                    <Typography sx={{ mr: 2, fontSize: '0.85rem', fontWeight: 500 }}>
                         {selectedTestIds.length} test{selectedTestIds.length !== 1 ? 's' : ''} selected
                     </Typography>
+
                     <Button
                         variant="contained"
                         color="error"
                         startIcon={<DeleteIcon />}
                         onClick={() => setOpenDeleteDialog(true)}
-                        sx={{ color: 'white' }}
+                        sx={{
+                            textTransform: 'none',
+                            fontSize: '0.75rem',
+                            py: 0.4,
+                            px: 1.4,
+                            boxShadow: 'none',
+                            '&:hover': { boxShadow: 'none' }
+                        }}
                     >
-                        Delete Selected
+                        Delete
                     </Button>
                 </Paper>
             )}
+
             {/* ===== LISTING TABLE ===== */}
-            <TableContainer component={Paper} sx={{ borderRadius: 2, overflow: 'hidden' }}>
-                <Table stickyHeader>
-                    <TableHead sx={{ bgcolor: 'primary.main' }}>
-                        <TableRow>
-                            <TableCell sx={{ color: 'rgba(1, 28, 28, 1)', fontWeight: 'bold' }}>Test Name</TableCell>
-                            <TableCell sx={{ color: 'rgba(1, 28, 28, 1)', fontWeight: 'bold' }}>Created</TableCell>
-                            <TableCell sx={{ color: 'rgba(1, 28, 28, 1)', fontWeight: 'bold', textAlign: 'center' }}>Score</TableCell>
-                            <TableCell sx={{ color: 'rgba(1, 28, 28, 1)', fontWeight: 'bold', textAlign: 'center' }}>Total Marks</TableCell>
-                            <TableCell sx={{ color: 'rgba(1, 28, 28, 1)', fontWeight: 'bold', textAlign: 'center' }}>Achieved</TableCell>
-                            <TableCell sx={{ color: 'rgba(1, 28, 28, 1)', fontWeight: 'bold', textAlign: 'center' }}>Questions</TableCell>
-                            <TableCell sx={{ color: 'rgba(1, 28, 28, 1)', fontWeight: 'bold', textAlign: 'center' }}>✓ Correct</TableCell>
-                            <TableCell sx={{ color: 'rgba(1, 28, 28, 1)', fontWeight: 'bold', textAlign: 'center' }}>✗ Wrong</TableCell>
-                            <TableCell sx={{ color: 'rgba(1, 28, 28, 1)', fontWeight: 'bold', textAlign: 'center' }}>-- Not Attempted</TableCell>
-                            {/* ✅ SELECT ALL CHECKBOX ADDED */}
-                            <TableCell align="center" sx={{ color: 'rgba(1, 28, 28, 1)', fontWeight: 'bold' }}>
-                                <Checkbox
-                                    indeterminate={selectedTestIds.length > 0 && selectedTestIds.length < listingArr.length}
-                                    checked={selectAll && listingArr.length > 0}
-                                    onChange={handleSelectAllChange}
-                                    sx={{
-                                        color: 'rgba(1, 28, 28, 1)',
-                                        '&.Mui-checked': { color: 'rgba(1, 28, 28, 1)' },
-                                        p: 0.5
-                                    }}
-                                />
-                            </TableCell>
-                        </TableRow>
-                    </TableHead>
-                    <TableBody>
-                        {listingArr.map((row) => (
-                            <TableRow key={row._id} hover>
-                                <TableCell>{row.test_name}</TableCell>
-                                <TableCell>{formatDate(row.createdAt)}</TableCell>
-                                <TableCell align="center" sx={{ fontWeight: 'bold', color: 'success.main' }}>
-                                    {row.score}%
-                                </TableCell>
-                                <TableCell align="center">{row.ttl_test_marks}</TableCell>
-                                <TableCell align="center" sx={{ color: 'primary.main', fontWeight: 'bold' }}>
-                                    {row.ttl_user_achieved_marks}
-                                </TableCell>
-                                <TableCell align="center" sx={{ color: 'success.main' }}>{row.ques_count}</TableCell>
-                                <TableCell align="center" sx={{ color: 'success.main', fontWeight: 'bold' }}>
-                                    {row.crct_ques_count}
-                                </TableCell>
-                                <TableCell align="center" sx={{ color: 'error.main', fontWeight: 'bold' }}>
-                                    {row.wrng_ques_count}
-                                </TableCell>
-                                <TableCell align="center" sx={{ color: 'text.secondary' }}>
-                                    {row.notAttempted_ques_count}
-                                </TableCell>
-                                <TableCell align="center">
-                                    <Box sx={{ display: 'flex', gap: 0.5, alignItems: 'center', justifyContent: 'center' }}>
-                                        {row.submission_sts === 1 && (
-                                            <Button size="small" variant="contained" onClick={() => handleResume(row)}>
-                                                Resume
-                                            </Button>
-                                        )}
-                                        {row.submission_sts === 2 && (
-                                            <Button
-                                                size="small"
-                                                variant="outlined"
-                                                color="success"
-                                                onClick={() => navigate(`/result/${row._id}`)}
-                                            >
-                                                Result
-                                            </Button>
-                                        )}
+            {listingArr?.length > 0 ?
+                (
+                    <TableContainer component={Paper} sx={{ borderRadius: 2, overflow: 'hidden' }}>
+                        <Table stickyHeader>
+                            <TableHead sx={{ bgcolor: 'primary.main' }}>
+                                <TableRow>
+                                    <TableCell sx={{ color: 'rgba(1, 28, 28, 1)', fontWeight: 'bold' }}>Test Name</TableCell>
+                                    <TableCell sx={{ color: 'rgba(1, 28, 28, 1)', fontWeight: 'bold' }}>Created</TableCell>
+                                    <TableCell sx={{ color: 'rgba(1, 28, 28, 1)', fontWeight: 'bold', textAlign: 'center' }}>Score</TableCell>
+                                    <TableCell sx={{ color: 'rgba(1, 28, 28, 1)', fontWeight: 'bold', textAlign: 'center' }}>Total Marks</TableCell>
+                                    <TableCell sx={{ color: 'rgba(1, 28, 28, 1)', fontWeight: 'bold', textAlign: 'center' }}>Achieved</TableCell>
+                                    <TableCell sx={{ color: 'rgba(1, 28, 28, 1)', fontWeight: 'bold', textAlign: 'center' }}>Questions</TableCell>
+                                    <TableCell sx={{ color: 'rgba(1, 28, 28, 1)', fontWeight: 'bold', textAlign: 'center' }}>✓ Correct</TableCell>
+                                    <TableCell sx={{ color: 'rgba(1, 28, 28, 1)', fontWeight: 'bold', textAlign: 'center' }}>✗ Wrong</TableCell>
+                                    <TableCell sx={{ color: 'rgba(1, 28, 28, 1)', fontWeight: 'bold', textAlign: 'center' }}>-- Not Attempted</TableCell>
+                                    {/* ✅ SELECT ALL CHECKBOX ADDED */}
+                                    <TableCell align="center" sx={{ color: 'rgba(1, 28, 28, 1)', fontWeight: 'bold' }}>
                                         <Checkbox
-                                            checked={isSelected(row._id)}
-                                            onChange={() => handleRowSelect(row._id)}
-                                            size="small"
-                                            sx={{ p: 0.25 }}
+                                            indeterminate={selectedTestIds.length > 0 && selectedTestIds.length < listingArr.length}
+                                            checked={selectAll && listingArr.length > 0}
+                                            onChange={handleSelectAllChange}
+                                            sx={{
+                                                color: 'rgba(1, 28, 28, 1)',
+                                                '&.Mui-checked': { color: 'rgba(1, 28, 28, 1)' },
+                                                p: 0.5
+                                            }}
                                         />
-                                    </Box>
-                                </TableCell>
-                            </TableRow>
-                        ))}
-                        {!listingArr.length && (
-                            <TableRow>
-                                <TableCell colSpan={10} align="center" sx={{ py: 4 }}>
-                                    <Typography variant="h6" color="text.secondary">
-                                        No Tests Found
-                                    </Typography>
-                                </TableCell>
-                            </TableRow>
-                        )}
-                    </TableBody>
-                </Table>
-            </TableContainer>
+                                    </TableCell>
+                                </TableRow>
+                            </TableHead>
+                            <TableBody>
+                                {listingArr.map((row) => (
+                                    <TableRow key={row._id} hover>
+                                        <TableCell>{row.test_name}</TableCell>
+                                        <TableCell>{formatDate(row.createdAt)}</TableCell>
+                                        <TableCell align="center" sx={{ fontWeight: 'bold', color: 'success.main' }}>
+                                            {row.score}%
+                                        </TableCell>
+                                        <TableCell align="center">{row.ttl_test_marks}</TableCell>
+                                        <TableCell align="center" sx={{ color: 'primary.main', fontWeight: 'bold' }}>
+                                            {row.ttl_user_achieved_marks}
+                                        </TableCell>
+                                        <TableCell align="center" sx={{ color: 'success.main' }}>{row.ques_count}</TableCell>
+                                        <TableCell align="center" sx={{ color: 'success.main', fontWeight: 'bold' }}>
+                                            {row.crct_ques_count}
+                                        </TableCell>
+                                        <TableCell align="center" sx={{ color: 'error.main', fontWeight: 'bold' }}>
+                                            {row.wrng_ques_count}
+                                        </TableCell>
+                                        <TableCell align="center" sx={{ color: 'text.secondary' }}>
+                                            {row.notAttempted_ques_count}
+                                        </TableCell>
+                                        <TableCell align="center">
+                                            <Box sx={{ display: 'flex', gap: 0.5, alignItems: 'center', justifyContent: 'center' }}>
+                                                {row.submission_sts === 1 && (
+                                                    <Button size="small" variant="contained" onClick={() => handleResume(row)}>
+                                                        Resume
+                                                    </Button>
+                                                )}
+                                                {row.submission_sts === 2 && (
+                                                    <Button
+                                                        size="small"
+                                                        variant="outlined"
+                                                        color="success"
+                                                        onClick={() => navigate(`/result/${row._id}`)}
+                                                    >
+                                                        Result
+                                                    </Button>
+                                                )}
+                                                <Checkbox
+                                                    checked={isSelected(row._id)}
+                                                    onChange={() => handleRowSelect(row._id)}
+                                                    size="small"
+                                                    sx={{ p: 0.25 }}
+                                                />
+                                            </Box>
+                                        </TableCell>
+                                    </TableRow>
+                                ))}
+                                {!listingArr.length && (
+                                    <TableRow>
+                                        <TableCell colSpan={10} align="center" sx={{ py: 4 }}>
+                                            <Typography variant="h6" color="text.secondary">
+                                                No Tests Found
+                                            </Typography>
+                                        </TableCell>
+                                    </TableRow>
+                                )}
+                            </TableBody>
+                        </Table>
+                    </TableContainer>
+                ) :
+                (
+                    <div style={{
+                        textAlign: "center",
+                        padding: "40px",
+                        color: "#666",
+                        fontSize: "16px",
+                    }}>
+                        {!selectedSubjectId
+                            ? "Please select subject/chapter and search."
+                            : "No tests match your search or difficulty filter."
+                        }
+                    </div>
+                )}
+
 
 
         </Box>

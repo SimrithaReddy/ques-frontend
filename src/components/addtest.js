@@ -240,7 +240,7 @@ export default function AddTest() {
         navigate(`/result/${timeResponseId}`);
     };
 
-    if (!questionsArr.length) return <h3>Loading Questions...</h3>;
+    if (!questionsArr.length) return <h3>No Questions Found...</h3>;
 
     const currentQuestion = questionsArr[currentIndex];
 

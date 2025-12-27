@@ -18,8 +18,7 @@ export default function TakeTest() {
   const [selectedSubjectName, setSelectedSubjectName] = React.useState('');
   const [selectedChapterName, setSelectedChapterName] = React.useState('');
   const [selectedChapterId, setSelectedChapterId] = React.useState('');
-  const [selectedQuestionNumber, setSelectedQuestionNumber] =
-    React.useState(30);
+  const [selectedQuestionNumber, setSelectedQuestionNumber] = React.useState(30);
   const [searchText, setSearchText] = React.useState('');
   const [subjectSearchText, setSubjectSearchText] = React.useState('');
   const [difficulty, setDifficulty] = React.useState('all');
@@ -128,6 +127,33 @@ export default function TakeTest() {
         px: 2,
       }}
     >
+      {/* Dashoard */}
+      <div
+        style={{
+          position: "fixed",
+          top: "60px",
+          left: "16px",
+          zIndex: 1000,
+        }}
+      >
+        <button
+          onClick={() => navigate("/dashboard")}
+          style={{
+            backgroundColor: "#4c70afff",
+            color: "#fff",
+            padding: "6px 10px",
+            fontSize: "13px",
+            border: "none",
+            borderRadius: "6px",
+            cursor: "pointer",
+            fontWeight: 500,
+            boxShadow: "0 2px 6px rgba(0,0,0,0.2)"
+          }}
+        >
+          ⬅ Go to Dashboard
+        </button>
+      </div>
+      
       <Box
         sx={{
           width: '100%',
@@ -220,7 +246,6 @@ export default function TakeTest() {
               variant="outlined"
               size="small"
               fullWidth
-              inputProps={{ min: 1 }}
             />
           </Box>
         </Box>

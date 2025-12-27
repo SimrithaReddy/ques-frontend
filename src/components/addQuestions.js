@@ -2,6 +2,7 @@ import * as React from 'react';
 import Button from '@mui/material/Button';
 import axios from 'axios';
 import { useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Autocomplete from '@mui/material/Autocomplete';
 import TextField from '@mui/material/TextField';
 import { Box, Container, Grid, Stack, Typography, Chip } from '@mui/material';
@@ -9,6 +10,7 @@ import { commonData } from '../utils/commonData';
 import MenuItem from '@mui/material/MenuItem';
 
 export default function AddQuestions() {
+    const navigate = useNavigate();
     const [questionText, setQuestionText] = React.useState("");
     const [subjectArr, setSubjectArr] = React.useState([]);
     const [chapterArr, setChapterArr] = React.useState([]);
@@ -589,6 +591,33 @@ export default function AddQuestions() {
     /* ================= RENDER ================= */
     return (
         <Container maxWidth="lg" sx={{ py: 4 }}>
+            {/* Dashoard */}
+            <div
+                style={{
+                    position: "fixed",
+                    top: "60px",
+                    left: "16px",
+                    zIndex: 1000,
+                }}
+            >
+                <button
+                    onClick={() => navigate("/dashboard")}
+                    style={{
+                        backgroundColor: "#4c70afff",
+                        color: "#fff",
+                        padding: "6px 10px",
+                        fontSize: "13px",
+                        border: "none",
+                        borderRadius: "6px",
+                        cursor: "pointer",
+                        fontWeight: 500,
+                        boxShadow: "0 2px 6px rgba(0,0,0,0.2)"
+                    }}
+                >
+                    ⬅ Go to Dashboard
+                </button>
+            </div>
+
             <Box
                 sx={{
                     bgcolor: 'background.paper',

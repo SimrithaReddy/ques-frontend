@@ -214,7 +214,7 @@ export default function ResultPage() {
                     fontSize: "18px",
                 }}
             >
-                No Questions Found...
+                Loading Questions...
             </div>
         );
     };

@@ -7,9 +7,8 @@ import TextField from '@mui/material/TextField';
 import { commonData } from '../utils/commonData';
 import {
     Box, Typography, Container, Grid, Card, CardContent, Button,
-    IconButton, useTheme, useMediaQuery
+    useTheme, useMediaQuery
 } from '@mui/material';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 
 
 export default function CheckScores() {
@@ -23,6 +22,8 @@ export default function CheckScores() {
     const [selectedChapterId, setSelectedChapterId] = React.useState('');
     const [scoreData, setScoreData] = React.useState({});
     const [loading, setLoading] = React.useState(false);
+    const [subjectSearchText, setSubjectSearchText] = React.useState("");
+    const [searchText, setSearchText] = React.useState("");
 
     // 📌 Fetch Subjects
     useEffect(() => {
@@ -89,68 +90,124 @@ export default function CheckScores() {
         <Box sx={{ bgcolor: "#fafafa", minHeight: "100vh", py: 4 }}>
             <Container maxWidth="lg">
 
-                {/* 🔙 Back Btn + Title */}
-                <Box sx={{ display: "flex", alignItems: "center", mb: 3 }}>
-                    <IconButton onClick={() => navigate(-1)}><ArrowBackIcon /></IconButton>
-                    <Typography variant="h4" fontWeight="bold" color="primary" ml={1}>
-                        📊 Score Analytics
-                    </Typography>
-                </Box>
+                {/* Dashoard */}
+                <div
+                    style={{
+                        position: "fixed",
+                        top: "60px",
+                        left: "16px",
+                        zIndex: 1000,
+                    }}
+                >
+                    <button
+                        onClick={() => navigate("/dashboard")}
+                        style={{
+                            backgroundColor: "#4c70afff",
+                            color: "#fff",
+                            padding: "6px 10px",
+                            fontSize: "13px",
+                            border: "none",
+                            borderRadius: "6px",
+                            cursor: "pointer",
+                            fontWeight: 500,
+                            boxShadow: "0 2px 6px rgba(0,0,0,0.2)"
+                        }}
+                    >
+                        ⬅ Go to Dashboard
+                    </button>
+                </div>
 
                 {/* 🎯 Filters Row */}
-
-                {/* 🎯 Filter Section (NO PAPER/GRID) */}
-                <Box sx={{
-                    display: "flex",
-                    flexWrap: "wrap",
-                    gap: 2,
-                    justifyContent: "center",
-                    alignItems: "center",
-                    mb: 6
-                }}>
-
-                    <Autocomplete
-                        sx={{ width: isMobile ? "100%" : 250 }}
-                        options={[{ _id: "", name: "None" }, ...subjectArr]} // <-- added here
-                        getOptionLabel={(o) => o.name}
-                        onChange={handleSubjectChange}
-                        renderInput={(p) => <TextField {...p} label="Select Subject" fullWidth />}
-                    />
-
-
-                    <Autocomplete
-                        sx={{ width: isMobile ? "100%" : 250 }}
-                        disabled={!selectedSubjectId}
-                        options={chapterArr}
-                        getOptionLabel={(o) => o.chap_name}
-                        onChange={handleChapterChange}
-                        renderInput={(p) => <TextField {...p} label="Select Chapter" fullWidth />}
-                    />
-
-                    <Button
-                        onClick={handleCheckScore}
-                        variant="contained"
-                        disabled={loading}
-                        sx={{ height: 55, px: 4 }}
+                <Box
+                    sx={{
+                        mb: 3,
+                        p: 2,
+                        borderRadius: 2,
+                        bgcolor: 'background.paper',
+                        boxShadow: 2,
+                    }}
+                >
+                    <Box
+                        sx={{
+                            display: "flex",
+                            flexWrap: "wrap",
+                            gap: 2,
+                            alignItems: "center",
+                            justifyContent: "space-between",
+                        }}
                     >
-                        {loading ? "Loading..." : "Analyze"}
-                    </Button>
+                        {/* LEFT SIDE: Inputs */}
+                        <Box
+                            sx={{
+                                display: "flex",
+                                flexWrap: "wrap",
+                                gap: 2,
+                                flexGrow: 1,
+                                minWidth: "300px",
+                            }}
+                        >
+                            {/* Subject (Required) */}
+                            <Autocomplete
+                                disablePortal
+                                options={subjectArr}
+                                inputValue={subjectSearchText}
+                                onInputChange={(e, value) => setSubjectSearchText(value)}
+                                getOptionLabel={(option) => option.name}
+                                onChange={handleSubjectChange}
+                                value={subjectArr.find(s => s._id === selectedSubjectId) || null}
+                                sx={{ minWidth: 200, flexGrow: 1 }}
+                                renderInput={(params) => (
+                                    <TextField {...params} label="Select Subject (Optional)" size="small" />
+                                )}
+                            />
+
+                            {/* Chapter (Optional) */}
+                            <Autocomplete
+                                disablePortal
+                                options={chapterArr}
+                                getOptionLabel={(option) => option?.chap_name || ""}
+                                inputValue={searchText}
+                                onInputChange={(e, value) => setSearchText(value)}
+                                onChange={handleChapterChange}
+                                value={chapterArr.find(c => c._id === selectedChapterId) || null}
+                                sx={{ minWidth: 200, flexGrow: 1 }}
+                                renderInput={(params) => (
+                                    <TextField {...params} label="Select Chapter (Optional)" size="small" />
+                                )}
+                            />
+                        </Box>
+
+                        {/* RIGHT SIDE: Search Button */}
+                        <Box sx={{ display: "flex", gap: 1, justifyContent: "flex-end", minWidth: "150px" }}>
+                            <Button
+                                disabled={loading}
+                                variant="contained"
+                                color="primary"
+                                // startIcon={<SearchIcon />}
+                                onClick={handleCheckScore}
+                                size={isMobile ? 'small' : 'medium'}
+                            >
+                                ANALYZE
+                            </Button>
+
+                        </Box>
+                    </Box>
                 </Box>
 
                 {/* 🟩 Score Cards */}
                 {scoreData.overAllScore !== undefined && (
-                    <Grid container spacing={2} mb={5} justifyContent="center" textAlign="center">
+                    <Grid container spacing={2} mb={4} justifyContent="center" textAlign="center">
                         {[
                             { title: "🏆 Overall Score", value: `${scoreData.overAllScore}%`, color: "#4CAF50" },
                             { title: "🧪 Tests Completed", value: scoreData.tests_taken, color: "#03A9F4" },
                             { title: "📌 Total Marks", value: `${scoreData.ttl_user_achieved_marks} / ${scoreData.ttl_test_marks}`, color: "#1976d2" },
                             { title: "🔥 80%+ Scores", value: scoreData.aboveLine, color: "#FF9800" }
                         ].map((card, i) => (
-                            <Grid item xs={6} sm={3} key={i}>
+                            <Grid item xs={5} sm={2} key={i}>
                                 <Card sx={{ bgcolor: card.color, color: "white", borderRadius: 2 }}>
                                     <CardContent>
                                         <Typography fontWeight="bold">{card.title}</Typography>
-                                        <Typography variant="h4" fontWeight="bold">{card.value}</Typography>
+                                        <Typography variant="h10" fontWeight="bold">{card.value}</Typography>
                                     </CardContent>
                                 </Card>
                             </Grid>
@@ -158,7 +215,6 @@ export default function CheckScores() {
                     </Grid>
                 )}
 
-                {/* 📊 Charts Section */}
                 {/* 📄 Table Instead of Bar Chart */}
                 {scoreData.arr?.length > 0 && (
                     <Box sx={{ mt: 5 }}>
@@ -187,8 +243,8 @@ export default function CheckScores() {
                                 </thead>
 
                                 <tbody>
-                                    {scoreData.arr.map((item, index) => {
-                                        const percent = item.score || 0;
+                                    {scoreData?.arr?.map((item, index) => {
+                                        const percent = item?.score || 0;
                                         return (
                                             <tr key={index} style={{ borderBottom: "1px solid #ddd" }}>
                                                 <td style={{ padding: "10px", whiteSpace: "nowrap" }}>

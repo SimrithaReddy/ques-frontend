@@ -1,7 +1,12 @@
 import React, { useEffect, useState, useCallback } from "react";
 import axios from "axios";
 import { commonData } from "../utils/commonData";
-import { Autocomplete, TextField, Button } from '@mui/material';
+import {
+    Autocomplete,
+    TextField,
+    Button,
+    Box,
+} from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { useNavigate } from 'react-router-dom';
@@ -304,66 +309,102 @@ export default function QuestionsListingPage() {
             paddingBottom: "120px"
         }}>
             {/* Top Controls */}
-            <div style={{
-                display: "flex",
-                flexWrap: "wrap",
-                gap: "12px",
-                marginBottom: "24px",
-            }}>
-                {/* Subject (Required) */}
-                <Autocomplete
-                    disablePortal
-                    options={subjectArr}
-                    inputValue={subjectSearchText}
-                    onInputChange={(e, value) => setSubjectSearchText(value)}
-                    getOptionLabel={(option) => option.name}
-                    onChange={handleSubjectChange}
-                    value={subjectArr.find(s => s._id === selectedSubjectId) || null}
-                    sx={{ width: { xs: '100%', sm: 250 } }}
-                    renderInput={(params) => (
-                        <TextField {...params} label="Select Subject *" required />
-                    )}
-                />
-
-                {/* Chapter (Optional) */}
-                <Autocomplete
-                    disablePortal
-                    options={chapterArr}
-                    getOptionLabel={(option) => option?.chap_name || ""}
-                    inputValue={searchText}
-                    onInputChange={(e, value) => setSearchText(value)}
-                    onChange={handleChapterChange}
-                    value={chapterArr.find(c => c._id === selectedChapterId) || null}
-                    sx={{ width: { xs: '100%', sm: 250 } }}
-                    renderInput={(params) => <TextField {...params} label="Select Chapter (Optional)" />}
-                />
-
-                {/* ✅ FIXED: Difficulty Autocomplete */}
-                <Autocomplete
-                    disablePortal
-                    options={difficultyOptions}
-                    getOptionLabel={(option) => option.label}
-                    value={difficultyOptions.find(d => d.value === difficulty) || null}
-                    onChange={handleDifficultyChange} // ✅ Now triggers API call
-                    sx={{ width: { xs: '100%', sm: 180 } }}
-                    renderInput={(params) => (
-                        <TextField {...params} label="Difficulty" size="small" />
-                    )}
-                />
-
-                <Button
-                    variant="contained"
-                    startIcon={<SearchIcon />}
-                    onClick={() => handleSearch(1)}
-                    size={isMobile ? 'medium' : 'large'}
+            <Box
+                sx={{
+                    mb: 3,
+                    p: 2,
+                    borderRadius: 2,
+                    bgcolor: 'background.paper',
+                    boxShadow: 2,
+                }}
+            >
+                <Box
+                    sx={{
+                        display: "flex",
+                        flexWrap: "wrap",
+                        gap: 2,
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                    }}
                 >
-                    Search
-                </Button>
-            </div>
+                    {/* LEFT SIDE: Inputs */}
+                    <Box
+                        sx={{
+                            display: "flex",
+                            flexWrap: "wrap",
+                            gap: 2,
+                            flexGrow: 1,
+                            minWidth: "300px",
+                        }}
+                    >
+                        {/* Subject (Required) */}
+                        <Autocomplete
+                            disablePortal
+                            options={subjectArr}
+                            inputValue={subjectSearchText}
+                            onInputChange={(e, value) => setSubjectSearchText(value)}
+                            getOptionLabel={(option) => option.name}
+                            onChange={handleSubjectChange}
+                            value={subjectArr.find(s => s._id === selectedSubjectId) || null}
+                            sx={{ minWidth: 200, flexGrow: 1 }}
+                            renderInput={(params) => (
+                                <TextField {...params} label="Select Subject *" size="small" required />
+                            )}
+                        />
+
+                        {/* Chapter (Optional) */}
+                        <Autocomplete
+                            disablePortal
+                            options={chapterArr}
+                            getOptionLabel={(option) => option?.chap_name || ""}
+                            inputValue={searchText}
+                            onInputChange={(e, value) => setSearchText(value)}
+                            onChange={handleChapterChange}
+                            value={chapterArr.find(c => c._id === selectedChapterId) || null}
+                            sx={{ minWidth: 200, flexGrow: 1 }}
+                            renderInput={(params) => (
+                                <TextField {...params} label="Select Chapter (Optional)" size="small" />
+                            )}
+                        />
+
+                        {/* Difficulty */}
+                        <Autocomplete
+                            disablePortal
+                            options={difficultyOptions}
+                            getOptionLabel={(option) => option.label}
+                            value={difficultyOptions.find(d => d.value === difficulty) || null}
+                            onChange={handleDifficultyChange}
+                            sx={{ minWidth: 100, flexGrow: 1 }}
+                            renderInput={(params) => (
+                                <TextField {...params} label="Difficulty" size="small" />
+                            )}
+                        />
+                    </Box>
+
+                    {/* RIGHT SIDE: Search Button */}
+                    <Box sx={{ display: "flex", gap: 1, justifyContent: "flex-end", minWidth: "150px" }}>
+                        <Button
+                            variant="contained"
+                            color="primary"
+                            startIcon={<SearchIcon />}
+                            onClick={() => {
+                                setCurrentPage(0);
+                                handleSearch(1);
+                            }}
+                            size={isMobile ? 'small' : 'medium'}
+                        >
+                            Search
+                        </Button>
+                    </Box>
+                </Box>
+            </Box>
+
+
+            {/* Dashoard */}
             <div
                 style={{
                     position: "fixed",
-                    top: "16px",
+                    top: "60px",
                     left: "16px",
                     zIndex: 1000,
                 }}
@@ -448,7 +489,7 @@ export default function QuestionsListingPage() {
                         color: "#666",
                         fontSize: "16px",
                     }}>
-                        {questionsArr.length === 0
+                        {!selectedSubjectId
                             ? "No questions found. Please select subject/chapter and search."
                             : "No questions match your search or difficulty filter."
                         }
