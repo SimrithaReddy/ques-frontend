@@ -57,6 +57,7 @@ export default function LandingPage() {
     const [selectedTestIds, setSelectedTestIds] = React.useState([]);
     // eslint-disable-next-line
     const [selectAll, setSelectAll] = React.useState(false);
+    const [searchFilter, setSearchFilter] = React.useState(false);
     const [openDeleteDialog, setOpenDeleteDialog] = React.useState(false);
 
 
@@ -117,7 +118,7 @@ export default function LandingPage() {
             page: pageNum
         };
         const strPayload = JSON.stringify(payload);
-
+setSearchFilter(true);
         if (pageMetaObj?.[strPayload]?.[pageNum]) {
             setListingArr(pageMetaObj[strPayload][pageNum]);
             // Reset selection when new data loads
@@ -878,7 +879,7 @@ export default function LandingPage() {
                         fontSize: { xs: '1rem', sm: '1.1rem' },
                         mt: 4
                     }}>
-                        {!selectedSubjectId
+                        {!searchFilter
                             ? "Please select subject/chapter and search."
                             : "No tests match your search criteria."
                         }
