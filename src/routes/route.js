@@ -1,6 +1,9 @@
 import { HashRouter, Routes, Route } from "react-router-dom";
-// eslint-disable-next-line
+import ProtectedRoute from "../components/protectedRoutes"; // <-- add this
+
+// pages...
 import SignInSide from '../SignInSide';
+import SignUpSide from "../SignUpSide";
 import LandingPage from "../components/landingPage";
 import Layout from "../components/commonComponent";
 import TakeTest from "../components/takeTest";
@@ -8,7 +11,6 @@ import AddTest from "../components/addtest";
 import ResultPage from "../components/resultPage";
 import AddQuestions from "../components/addQuestions";
 import QuestionsListingPage from "../components/questionslistingPage";
-import SignUpSide from "../SignUpSide";
 import CheckScores from "../components/checkScores";
 
 function App() {
@@ -16,9 +18,17 @@ function App() {
         <div className="App">
             <HashRouter>
                 <Routes>
+
+                    {/* Public Routes */}
                     <Route path='/' element={<SignInSide />} />
                     <Route path='/sign-up' element={<SignUpSide />} />
-                    <Route element={<Layout />}>
+
+                    {/* Protected Routes */}
+                    <Route element={
+                        <ProtectedRoute>
+                            <Layout />
+                        </ProtectedRoute>
+                    }>
                         <Route path='/check-scores' element={<CheckScores />} />
                         <Route path='/testlitings' element={<LandingPage />} />
                         <Route path='/taketest' element={<TakeTest />} />
